@@ -22,6 +22,7 @@ MingDisk is a local macOS disk toolkit that refuses to treat "large" as "safe to
 - **Move to Trash** by default; permanent deletion requires an extra confirmation checkbox.
 - **Explicit responsibility acknowledgement** before every cleanup: you must confirm that you reviewed the items, accept the Disclaimer, and take responsibility for the cleanup. The primary button stays disabled until it is checked.
 - **Pro full-disk largest-files scan**: read-only, clearly warned, and requires a separate acknowledgement before results are shown. Moving any result to the Trash requires a second warning and checkbox; results are never permanently deleted.
+- **Pro System Data & app-leftover analysis**: read-only view of known System Data contributors and candidate leftovers from uninstalled apps, matched against installed app bundle identifiers. Nothing is deleted from this view; candidates must be verified in Finder.
 - **Pro Docker analysis**: inspect the Docker.raw disk image size, Docker space usage, local images (tags, IDs, sizes, age, and referencing containers), and containers (state, image, size). Image and container removal runs through Docker only after an item-specific warning and checkbox; images still used by containers must be freed first. Docker.raw itself is never deleted.
 - **Recovery mode**: browse the Trash and restore a copy to a folder you choose, open Time Machine, and inspect local snapshots in Pro mode.
 - **Disks mode**: volume and physical-disk details, capacity, SMART/media-error counters, read-only `diskutil verifyVolume` checks in Pro mode, and a shortcut to Disk Utility for partitioning, repair, and First Aid.
@@ -39,7 +40,7 @@ Choose a mode in the sidebar:
 - **Recovery** — recover deleted items from the Trash, open Time Machine, and inspect local snapshots. Recovery only copies; it never empties the Trash.
 - **Disks** — read-only volume and physical-disk information, SMART health, media-error counters, and a read-only file-system check. Partitioning, repair, and First Aid are performed in Disk Utility.
 
-**Novice** is the conservative default. It hides the full-disk scan, Docker analysis, the Pro tools menu, volume checks, snapshot details, and deep-recovery notes. **Pro** shows those advanced tools — including Docker analysis and the Pro tools menu — while keeping the same warnings and separate confirmations. You can switch at any time in the sidebar; the choice is remembered.
+**Novice** is the conservative default. It hides the full-disk scan, Docker analysis, the Pro tools menu, volume checks, snapshot details, and deep-recovery notes. **Pro** shows those advanced tools — including Docker analysis, System Data/app-leftover analysis, and the Pro tools menu — while keeping the same warnings and separate confirmations. You can switch at any time in the sidebar; the choice is remembered.
 
 ## How to use
 
@@ -61,6 +62,12 @@ To use **Disks**, switch to it in the sidebar. The view is read-only. **Check** 
 ### Advanced: full-disk largest files
 
 In **Pro** mode, **Largest files** opens a read-only scan of the startup disk's writable data volume. The first screen explains that the scan is outside the reviewed catalog and requires an acknowledgement before starting. Results are sorted by size and are not assessed for deletion safety. Moving selected files requires a second warning and checkbox, only uses the system Trash, and never permanently deletes. Unreadable folders are skipped; Full Disk Access may be required.
+
+### Advanced: System Data and app leftovers
+
+The **Pro tools** menu opens **System Data & app leftovers**. The system’s “System Data” category is not one folder, so this view decomposes known large contributors: user Library caches, Application Support, Containers, Group Containers, Logs, Developer data, `/Library/Application Support/com.apple.idleassetsd` (dynamic wallpaper/screen-saver assets), system caches/logs, and Docker.raw. It also compares bundle-ID-shaped entries in user Library locations with installed apps to surface possible leftovers. The default view emphasizes containers, shared containers, and app scripts; an option shows all candidates, including smaller caches, preferences, and saved state.
+
+This is diagnostic and read-only. A candidate only means no installed app bundle ID matched; helpers, plug-ins, CLI tools, and shared components can be false positives. The view does not delete anything and does not claim to reproduce macOS Storage categories exactly.
 
 ### Advanced: Docker image analysis
 
@@ -161,7 +168,7 @@ The repository does not include prebuilt binaries. Requirements: macOS 14+, Swif
 git clone https://github.com/harithxu87/mingpan.git
 cd mingpan
 
-# Run 62 tests
+# Run 64 tests
 swift test
 
 # Check English/Chinese UI string coverage and format placeholders
@@ -197,7 +204,7 @@ REGENERATE_ICON=1 ./scripts/build_app.sh
 Sources/MingPanCore/        scanning, cleanup, path catalog, guards (no UI dependency)
 Sources/MingPan/            SwiftUI views, state, localization, confirmation flow
 Sources/MingPanCLI/         read-only scan CLI
-Tests/MingPanCoreTests/     62 Swift Testing tests
+Tests/MingPanCoreTests/     64 Swift Testing tests
 Resources/                  Info.plist, icons, en.lproj, zh-Hans.lproj
 scripts/                    build, install, icon generation
 docs/design.md              design and safety decisions
@@ -216,10 +223,12 @@ The repository, bundle identifier, and executable target retain the original `mi
 - App profiles resolve LarkShell, Cursor/Trae ShipIt caches, WorkBuddy BundleMigration, Qoder, Codex, JetBrains and other common names to the right developer. Versions are taken from installed app metadata; unknown cache folders are marked as unverified instead of inventing a publisher or version.
 - Largest-file scanner sorts by size, skips symlinks, honors excluded directories and cancellation, and never deletes. Recovery tests cover Trash scanning, copy restoration with conflict names, and invalid destinations. Disk tests read the real `diskutil` inventory and verify the read-only verify command shape.
 - Docker tests cover size parsing, sample Docker JSON output, image/container reference mapping, the CLI override, Docker.raw size reading, daemon-unavailable errors, and exact image/container removal command shapes.
+- System Data tests cover leftover aggregation by bundle ID, helper/system exclusion, candidate filters, and breakdown entries.
 
 ### Known limitations
 
 - Routine cleanup covers only the reviewed built-in catalog. The Pro full-disk scan is read-only, covers the startup disk's writable data volume only, and does not identify app leftovers or browser history.
+- System Data analysis is heuristic and measures known paths, not every byte of the macOS Storage category. It cannot prove a leftover is safe to delete and can produce false positives; it is read-only by design.
 - Docker analysis requires Docker Desktop and a running Docker daemon. It reads Docker.raw from the standard path and can show the file size even when Docker is stopped; a custom disk-image location is detected only if it matches a known path. Volume and build-cache data is summarized but not removed. Docker controls internal reclamation, so Docker.raw may not shrink immediately.
 - Raw recovery of files already removed from the Trash is not implemented. Recovery mode restores from Trash, Time Machine, and local snapshots; PhotoRec/testdisk is not bundled and is only offered as guidance.
 - No automatic, background, or scheduled cleanup.

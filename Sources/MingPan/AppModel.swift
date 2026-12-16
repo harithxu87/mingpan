@@ -51,6 +51,7 @@ enum ActiveSheet: Identifiable {
     case profile(ResolvedAppProfile)
     case largestFiles
     case dockerAnalysis
+    case systemData
 
     var id: String {
         switch self {
@@ -66,6 +67,8 @@ enum ActiveSheet: Identifiable {
             return "largest-files"
         case .dockerAnalysis:
             return "docker-analysis"
+        case .systemData:
+            return "system-data"
         }
     }
 }

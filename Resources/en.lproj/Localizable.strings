@@ -1,5 +1,6 @@
 /* English UI strings for MingDisk. Keys are the Chinese source strings. */
 
+"%@ · %d 个位置" = "%@ · %d locations";
 "%@，%d 个路径" = "%@, %d paths";
 "%d 个文件" = "Files: %d";
 "%d 个路径" = "Paths: %d";
@@ -10,6 +11,7 @@
 "%d 项未清理：%@" = "Not cleaned: %d · %@";
 "APFS 加密和 SSD TRIM 可能已经覆盖数据块；原始恢复无法保证。" = "APFS encryption and SSD TRIM may already have overwritten the data blocks; raw recovery cannot be guaranteed.";
 "APFS 加密和 SSD 上的恢复成功率通常很低。" = "Recovery success on encrypted APFS and SSDs is usually low.";
+"Apple 动态壁纸和屏保资源，系统所有；应用不会删除。不用这些效果时可手动处理，但可能重新下载。" = "Apple dynamic wallpaper and screen saver assets, owned by the system; the app does not delete them. You can handle them manually if you do not use these effects, but they may be downloaded again.";
 "Docker 会先停止该容器，再将其移除。" = "Docker will stop this container first, then remove it.";
 "Docker 会删除该镜像及其所有标签。这不是移入废纸篓，明盘无法撤销。" = "Docker will delete this image and all of its tags. This does not use the Trash, and MingDisk cannot undo it.";
 "Docker 内部删除镜像或容器后，Docker.raw 可能不会立即缩小，这由 Docker Desktop 管理。不要手动删除这个文件。" = "After images or containers are deleted, Docker may not shrink Docker.raw immediately; Docker Desktop manages that. Do not delete this file manually.";
@@ -19,10 +21,15 @@
 "Docker 空间使用" = "Docker disk usage";
 "Docker 镜像分析" = "Docker image analysis";
 "Docker 镜像分析与系统磁盘工具" = "Docker image analysis and system Disk Utility";
+"HTTP 存储" = "HTTP storage";
 "SMART 不可用" = "SMART unavailable";
 "SMART 与设备信息" = "SMART & device info";
 "SMART 已验证" = "SMART verified";
 "SMART 异常" = "SMART warning";
+"System Data 主要来源" = "Main System Data sources";
+"System Data 是系统分类，不是单个目录。以下是本机可解释的大项和卸载候选；不会删除任何文件。" = "System Data is a system category, not one folder. Below are explainable large items and uninstall candidates; nothing is deleted.";
+"WebKit 数据" = "WebKit data";
+"Xcode、模拟器等开发数据；交给对应工具处理。" = "Xcode, simulator, and other developer data; use the appropriate developer tools.";
 "macOS 启动卷和用户数据卷" = "macOS system and user-data volumes";
 "macOS 系统级路径，只解释，不清理。" = "macOS system paths—explained, never cleaned.";
 "“可重新生成”不等于没有代价" = "“Regenerable” is not free";
@@ -41,6 +48,7 @@
 "仅供了解" = "Reference only";
 "介质错误" = "Media errors";
 "从废纸篓、Time Machine 和本地快照找回文件。恢复只复制，不清空废纸篓。" = "Recover files from the Trash, Time Machine, and local snapshots. Recovery only copies; it does not empty the Trash.";
+"会测量用户资源库和部分系统目录，可能需要几十秒。" = "This measures user Library folders and some system folders; it may take a few seconds.";
 "作用" = "What it is";
 "你对清理负责" = "Your responsibility for cleanup";
 "你的备份与个人文件，只展示，不提供清理。" = "Your backups and personal files—shown only, never cleaned.";
@@ -51,6 +59,8 @@
 "使用明盘即表示你已阅读并接受本免责声明和 MIT 许可证。本免责声明是对 MIT 许可证的补充，不取代你依据适用法律享有的强制性权利，也不构成法律意见。" = "By using MingDisk, you acknowledge that you have read and accept this disclaimer and the MIT license. This disclaimer supplements the MIT license and does not replace any mandatory rights you have under applicable law. It is not legal advice.";
 "使用该镜像的容器必须先单独移除；明盘不会强制停止正在运行的容器。" = "Containers using this image must be removed separately first; MingDisk will not force-stop a running container.";
 "保守模式：隐藏全盘扫描、卷检查和深度恢复说明。" = "Conservative mode: hides full-disk scanning, volume checks, and deep-recovery notes.";
+"候选只表示没有匹配到当前已安装应用的 Bundle ID。helper、插件、CLI 工具或共享组件也可能被误判；请先在访达核对。本页面不提供删除。" = "A candidate means no currently installed app matched its bundle ID. Helpers, plug-ins, CLI tools, or shared components can be misclassified; check in Finder first. This page does not delete anything.";
+"偏好设置" = "Preferences";
 "停止并移除" = "Stop and remove";
 "停止并移除 Docker 容器" = "Stop and remove Docker container";
 "健康概览" = "Health overview";
@@ -62,6 +72,7 @@
 "全盘大文件" = "Largest files";
 "全盘扫描可能需要较长时间；扫描期间可以继续使用电脑，也可以随时取消。" = "A full-disk scan can take a while. You can keep using the Mac and cancel at any time.";
 "全部是可安全清理的项目；下一步可选择移入废纸篓或永久删除。" = "Everything selected is safe to clean. Next, choose Trash or permanent deletion.";
+"共享容器" = "Shared containers";
 "关于 %@" = "About %@";
 "关闭" = "Close";
 "关闭提示" = "Dismiss";
@@ -70,13 +81,16 @@
 "内置 %d 条路径说明，其中 %d 条可以清理，其余只读。" = "Catalog entries: %d · Cleanable: %d · The rest are read-only.";
 "出错了" = "Something went wrong";
 "分区、修复和 First Aid 在磁盘工具中完成" = "Partitioning, repair, and First Aid are done in Disk Utility";
+"分析结果可能与系统分类不完全对齐；以系统和 Finder 为准。" = "These estimates may not align exactly with the system categories; use System Settings and Finder as the reference.";
 "切换到专业模式可查看全部系统卷、设备标识和卷检查。" = "Switch to Pro mode to see all system volumes, device IDs, and volume checks.";
 "切换语言" = "Switch language";
 "切换语言会重新启动应用。正在进行的扫描、恢复或清理会中断，请等待操作完成后再切换。" = "Changing the language restarts the app. Active scans, recovery, or cleanup will be interrupted; wait for them to finish before switching.";
 "刷新" = "Refresh";
+"动态壁纸/屏保资源" = "Dynamic wallpaper / screen saver assets";
 "勾选项目，或使用上方的“选中全部安全项”。" = "Select items, or use “Select all safe items” above.";
 "卷" = "Volumes";
 "卷与健康" = "Volumes & health";
+"卸载残留候选" = "Uninstall leftover candidates";
 "原始恢复的边界" = "Limits of raw recovery";
 "去授权" = "Grant access";
 "取消" = "Cancel";
@@ -86,7 +100,9 @@
 "另有 %d 项在清理前已不存在，已跳过。" = "Skipped: %d items had already disappeared before cleanup.";
 "只显示「%@」的项目；再次点击取消筛选" = "Show only “%@”; click again to clear the filter.";
 "只读" = "Read-only";
+"只读分析" = "Read-only analysis";
 "只读分析 Docker 镜像和容器；移除由 Docker 执行，且必须再次确认。" = "Read-only analysis of Docker images and containers; removals are performed by Docker and require another confirmation.";
+"只读分析；不会删除任何文件。" = "Read-only analysis; no files are deleted.";
 "只读取名称、大小和修改时间，不读取文件内容。" = "Reads names, sizes, and modification times only; it does not read file contents.";
 "只读取路径和大小，不会修改文件。" = "Only paths and sizes are read. Nothing is modified.";
 "只读扫描启动磁盘的可写数据卷，不受内置白名单保护" = "Read-only scan of the startup disk's writable data volume, outside the built-in whitelist";
@@ -100,6 +116,8 @@
 "可恢复 · 清倒废纸篓后释放空间" = "Recoverable · frees space after Trash is emptied";
 "可用 %@" = "Free %@";
 "可用容量按 Finder 和系统设置的口径计算，包含可清除空间。" = "Available capacity uses the same Finder/System Settings definition and includes purgeable space.";
+"可能包含配置、账号和本地数据，不能整目录删除。" = "May contain settings, accounts, and local data; do not delete the entire folder.";
+"可重建；应用清理可覆盖大部分。" = "Recreatable; cleanup covers most of this.";
 "启动 Docker Desktop 后重新检测，才能读取镜像、容器和可回收空间。当前仍可查看 Docker.raw 文件大小。" = "Start Docker Desktop and check again to read images, containers, and reclaimable space. The Docker.raw file size is still available now.";
 "启动磁盘" = "Startup disk";
 "固态" = "SSD";
@@ -136,6 +154,7 @@
 "已创建" = "Created";
 "已删除 %d 项，立即释放 %@。" = "Deleted %d items; freed %@ immediately.";
 "已安装应用" = "Installed apps";
+"已安装应用 %d 个 · 卸载候选 %d 个 · %@" = "Installed apps %d · uninstall candidates %d · %@";
 "已完成 %d / %d" = "Completed %d / %d";
 "已完成 %d / %d 个路径" = "Completed %d / %d paths";
 "已将 %d 项（%@）移入废纸篓。空间会在清倒废纸篓后释放，请确认内容后手动清倒。" = "Moved %d items (%@) to the Trash. Space is freed after you empty the Trash; review the contents and empty it manually.";
@@ -158,11 +177,19 @@
 "已配置 Time Machine" = "Time Machine configured";
 "常规清理目标来自内置路径词典，清理前再次校验边界。专业模式的全盘大文件是单独的高级流程，不在白名单内，移入废纸篓前需再次确认。" = "Routine cleanup targets come from the built-in catalog and are guarded again before cleaning. The Pro full-disk largest-files flow is separate, outside the whitelist, and requires another confirmation before moving items to the Trash.";
 "应用不发起网络请求、不包含统计 SDK、不需要账号。完全磁盘访问权限只用于读取受保护目录。" = "The app makes no network requests, bundles no analytics SDK, and needs no account. Full Disk Access is used only to read protected folders.";
+"应用共享的数据；通常不是纯缓存。" = "Shared app data; usually not pure cache.";
 "应用名称和图标归各自权利人所有。" = "App names and icons belong to their respective owners.";
+"应用容器" = "App containers";
+"应用支持" = "Application support";
+"应用支持数据" = "App support data";
+"应用日志" = "App logs";
+"应用缓存" = "App caches";
+"应用脚本" = "Application scripts";
 "废纸篓" = "Trash";
 "废纸篓与永久删除" = "Trash and permanent deletion";
 "废纸篓是空的" = "The Trash is empty";
 "建议" = "Better option";
+"开发工具数据" = "Developer tool data";
 "开发者" = "Developer";
 "开始扫描" = "Start scan";
 "当前只显示「%@」的项目。再次点击上方卡片可取消筛选。" = "Showing only “%@”. Click the card above again to clear the filter.";
@@ -220,6 +247,7 @@
 "无法打开 Docker Desktop，请手动启动。" = "Could not open Docker Desktop. Start it manually.";
 "无法打开系统磁盘工具。" = "Could not open system Disk Utility.";
 "无法打开系统设置，请手动前往“系统设置 → 隐私与安全性 → 完全磁盘访问权限”。" = "Could not open System Settings. Go to System Settings > Privacy & Security > Full Disk Access manually.";
+"日志可以重新生成。" = "Logs can be regenerated.";
 "时间未知" = "Unknown time";
 "时间机器与快照" = "Time Machine & snapshots";
 "明盘" = "MingDisk";
@@ -233,6 +261,7 @@
 "显示 %d 个用户卷" = "Showing %d user volumes";
 "显示全部 %d 个卷" = "Showing all %d volumes";
 "显示全部 %d 项" = "Show all (%d)";
+"显示全部候选" = "Show all candidates";
 "显示技术信息、全盘大文件扫描、卷检查和深度恢复说明。" = "Shows technical details, full-disk file scanning, volume checks, and deep-recovery notes.";
 "最后更新：2026-12-16" = "Last updated: 2026-12-16";
 "最近完成：%@" = "Latest: %@";
@@ -268,6 +297,7 @@
 "检查所选路径，然后选择移入废纸篓或永久删除" = "Review the selected paths, then choose Trash or permanent deletion";
 "检测到 PhotoRec：%@" = "PhotoRec found: %@";
 "模式" = "Mode";
+"正在分析 System Data 和已安装应用…" = "Analyzing System Data and installed apps…";
 "正在复制到所选文件夹…" = "Copying to the chosen folder…";
 "正在建立文件列表…" = "Building the file list…";
 "正在扫描" = "Scanning";
@@ -286,9 +316,11 @@
 "此操作由 Docker 执行，不进入废纸篓。" = "Docker performs this operation; it does not go to the Trash.";
 "永久删除" = "Delete permanently";
 "永久删除不会进入废纸篓，删除后无法恢复。" = "Permanent deletion skips the Trash and cannot be undone.";
+"沙盒应用的数据；聊天记录、文档和缓存可能混在一起。" = "Sandboxed app data; chats, documents, and caches may be mixed together.";
 "没有 Docker 容器。" = "No Docker containers.";
 "没有匹配的路径" = "No matching paths";
 "没有发现可展示的路径" = "No paths to show";
+"没有发现明显未匹配的卸载残留。" = "No clear unmatched leftovers were found.";
 "没有发现本地快照。" = "No local snapshots found.";
 "没有可显示的卷" = "No volumes to show";
 "没有找到与「%@」匹配的路径。" = "No paths match “%@”.";
@@ -317,6 +349,7 @@
 "版本未检测到" = "Version not detected";
 "版本来自已安装的应用；这个目录本身不记录统一的版本号。" = "Versions come from the installed app; this folder does not record a single version.";
 "物理磁盘" = "Physical disks";
+"由 Docker 管理；不要手动删除 Docker.raw。" = "Managed by Docker; do not delete Docker.raw manually.";
 "目录：%@" = "Folder: %@";
 "看得懂的磁盘工具" = "Disk tools you can understand";
 "知道了" = "Got it";
@@ -338,13 +371,20 @@
 "移除镜像会删除它的所有标签；被容器使用的镜像不能在这里移除。" = "Removing an image deletes all of its tags; images that are used by containers cannot be removed here.";
 "稀疏文件" = "Sparse file";
 "稍后重试" = "Try again later";
+"窗口状态" = "Saved state";
 "立即停止使用这块磁盘，避免继续写入。" = "Stop using this disk now to avoid further writes.";
 "立即释放 · 无法恢复" = "Frees space immediately · cannot be undone";
 "系统卷" = "System volume";
+"系统数据与卸载残留" = "System Data & app leftovers";
+"系统日志" = "System logs";
+"系统日志；不要手动删除。" = "System logs; do not delete them manually.";
 "系统更新快照" = "System-update snapshot";
+"系统缓存" = "System caches";
+"系统缓存；不要手动删除。" = "System caches; do not delete them manually.";
 "系统辅助卷" = "Support volume";
 "结果按文件大小排序，不判断文件是否适合删除。" = "Results are sorted by size; suitability for deletion is not assessed.";
 "继续使用磁盘可能覆盖可恢复的数据。" = "Using the disk may overwrite recoverable data.";
+"缓存" = "Cache";
 "缓存与日志" = "Caches & logs";
 "编译、包管理、IDE 与模拟器产生的数据。" = "Data from builds, package managers, IDEs, and simulators.";
 "若要看邮件、信息、iOS 备份等目录的大小，请把「明盘」加入“完全磁盘访问权限”，然后重新扫描。缓存清理不受影响。" = "To see the size of Mail, Messages, iOS backups, and other protected folders, add “MingDisk” to Full Disk Access, then rescan. Cache cleanup is unaffected.";
@@ -354,6 +394,7 @@
 "误删文件" = "Deleted files";
 "请安装 Docker Desktop，或确认 docker 命令可在 /usr/local/bin、/opt/homebrew/bin 等常见路径使用。" = "Install Docker Desktop, or make sure the docker command is available at a common path such as /usr/local/bin or /opt/homebrew/bin.";
 "请逐项核对路径，不要删除不认识的系统文件。" = "Review each path; do not delete system files you do not recognize.";
+"读取不完整，大小可能偏小" = "Incomplete read; size may be underestimated";
 "读取中…" = "Reading…";
 "责任限制" = "Limitation of liability";
 "资料" = "Source";
@@ -394,8 +435,10 @@
 "部分子项无法完整读取，显示的大小可能偏小。" = "Some content could not be read completely; the reported size may be too small.";
 "部分清理完成" = "Cleanup partly completed";
 "部分目录不可读" = "Some folders are unreadable";
+"部分路径读取不完整" = "Some paths were read incompletely";
 "重启中" = "Restarting";
 "重启并切换" = "Restart and switch";
+"重新分析" = "Analyze again";
 "重新扫描" = "Rescan";
 "重新扫描所有已收录路径（⌘R）" = "Rescan every catalog path (⌘R)";
 "重新检测" = "Check again";
@@ -403,6 +446,7 @@
 "镜像" = "Images";
 "需确认" = "Needs review";
 "需要移除时由 Docker 执行，并再次确认。" = "Removals are performed by Docker and require another confirmation.";
+"默认只显示含应用容器、共享容器或应用脚本的候选；其他缓存、配置和状态文件可能更小或更容易误判。" = "By default, only candidates with app containers, shared containers, or app scripts are shown; other cache, preference, and state leftovers may be smaller or more likely to be misclassified.";
 "默认只清理白名单路径" = "Only catalog paths are cleaned by default";
 "默认只清理白名单路径，每一项都写清楚原因。" = "Only reviewed paths are cleaned by default; every item explains why.";
 "默认进入废纸篓" = "Trash is the default";

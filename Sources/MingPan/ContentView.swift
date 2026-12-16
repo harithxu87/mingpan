@@ -49,6 +49,8 @@ struct ContentView: View {
                 LargestFilesSheet()
             case .dockerAnalysis:
                 DockerAnalysisSheet()
+            case .systemData:
+                SystemDataSheet()
             }
         }
         .alert(

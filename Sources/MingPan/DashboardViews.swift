@@ -38,6 +38,11 @@ struct HeaderView: View {
                     } label: {
                         Label(L10n.string("Docker 镜像分析"), systemImage: "shippingbox")
                     }
+                    Button {
+                        model.activeSheet = .systemData
+                    } label: {
+                        Label(L10n.string("系统数据与卸载残留"), systemImage: "chart.pie")
+                    }
                     Divider()
                     Button {
                         model.openDiskUtility()

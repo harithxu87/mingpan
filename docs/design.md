@@ -83,6 +83,14 @@ MingDisk（中文名：明盘）是一款免费、离线、无订阅的 macOS �
 3. 结果页允许逐项勾选；移入废纸篓前再次弹出确认并勾选；仅调用 `FileManager.trashItem`，不提供永久删除。
 4. 扫描、选择和移动都有明确的进度、取消入口和失败数量；文件移动前再次校验仍在扫描根内、仍是普通文件且不是符号链接。
 
+### 系统数据与卸载残留数据流
+
+1. 专业模式从「专业工具」菜单打开只读的 `SystemDataSheet`。
+2. `SystemDataScanner` 测量已知 System Data 来源（用户 Library 的 Caches、Application Support、Containers、Group Containers、Logs、Developer，以及系统 idleassetsd、系统缓存/日志、Docker.raw），并只展示，不删除。
+3. 卸载候选扫描把用户 Library 中形如 Bundle ID 的目录/文件（Containers、Group Containers、Application Scripts、Caches、Application Support、Preferences、Saved State、HTTPStorages、WebKit）与已安装应用 Bundle ID 及 helper 前缀对照；排除 Apple 系统项。
+4. 候选只是诊断线索：没有匹配到已安装应用的 Bundle ID 仍可能是 helper、插件、CLI 或共享组件。默认优先容器/脚本候选；全部候选可切换显示；页面只提供在访达中显示，不提供删除。
+5. `SystemDataScanner` 的条目不是 macOS Storage 分类的精确重建；系统分类还会包含系统快照、可清除空间等无法仅靠目录求和的内容。
+
 ### Docker 数据流
 
 1. 专业模式可从清理页的「专业工具」菜单或 Docker.raw 路径卡片打开 `DockerAnalysisSheet`。
