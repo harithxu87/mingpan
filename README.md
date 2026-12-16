@@ -2,11 +2,11 @@
 
 <img src="Resources/AppIcon-1024.png" width="96" alt="MingDisk icon">
 
-**A free, local macOS disk cleaner that explains every path before you delete it.**
+**A free, local macOS disk toolkit for cleanup, recovery, and disk inspection.**
 
 English | [简体中文](README.zh-CN.md)
 
-MingDisk is a macOS disk cleaner that refuses to treat "large" as "safe to delete". Every reviewed path is shown with **what it is**, **why it is safe to delete** (or why it is not), and **what happens after cleanup**. The Chinese name is 明盘.
+MingDisk is a local macOS disk toolkit that refuses to treat "large" as "safe to delete". Its routine cleanup catalog explains every path; separate Recovery and Disks modes add file recovery and read-only disk information. The Chinese name is 明盘.
 
 - macOS 14+
 - Native SwiftUI app with no third-party runtime dependencies
@@ -15,15 +15,29 @@ MingDisk is a macOS disk cleaner that refuses to treat "large" as "safe to delet
 
 ## Features
 
+- Three clearly separated modes: **Cleanup**, **Recovery**, and **Disks**, plus **Novice** and **Pro** experience levels.
 - A reviewed path catalog covering caches, logs, developer tools, backups, and system paths.
 - Each path explains its purpose, why it can be deleted, its impact, and practical advice. Read-only paths explain why they should not be deleted.
 - Every app or cache row and app-specific path card has a clickable **i** button. It opens an app profile with the developer, what the software does, why this folder belongs to it, installed versions read from the app bundle, bundle identifiers, and official website.
 - **Move to Trash** by default; permanent deletion requires an extra confirmation checkbox.
 - **Explicit responsibility acknowledgement** before every cleanup: you must confirm that you reviewed the items, accept the Disclaimer, and take responsibility for the cleanup. The primary button stays disabled until it is checked.
+- **Pro full-disk largest-files scan**: read-only, clearly warned, and requires a separate acknowledgement before results are shown. Moving any result to the Trash requires a second warning and checkbox; results are never permanently deleted.
+- **Recovery mode**: browse the Trash and restore a copy to a folder you choose, open Time Machine, and inspect local snapshots in Pro mode.
+- **Disks mode**: volume and physical-disk details, capacity, SMART/media-error counters, read-only `diskutil verifyVolume` checks in Pro mode, and a shortcut to Disk Utility for partitioning, repair, and First Aid.
 - Safe items can be selected with one click; items marked **Needs review** must be selected individually.
 - Search, category filters, disk usage summary, permission guidance, and post-cleanup feedback.
 - A read-only command-line companion, `mingpan-cli`, which never deletes files.
 - Fully offline: no network requests, analytics SDK, account system, or subscription.
+
+## Modes and experience levels
+
+Choose a mode in the sidebar:
+
+- **Cleanup** — the reviewed cache/log catalog, bulk safe selection, explicit confirmation, and Trash or permanent deletion.
+- **Recovery** — recover deleted items from the Trash, open Time Machine, and inspect local snapshots. Recovery only copies; it never empties the Trash.
+- **Disks** — read-only volume and physical-disk information, SMART health, media-error counters, and a read-only file-system check. Partitioning, repair, and First Aid are performed in Disk Utility.
+
+**Novice** is the conservative default. It hides the full-disk scan, volume checks, snapshot details, and deep-recovery notes. **Pro** shows those advanced tools while keeping the same warnings and separate confirmations. You can switch at any time in the sidebar; the choice is remembered.
 
 ## How to use
 
@@ -37,6 +51,14 @@ MingDisk is a macOS disk cleaner that refuses to treat "large" as "safe to delet
    - **Delete permanently**: frees space immediately, cannot be undone, and needs an additional confirmation.
    Before the action button is enabled, you must also confirm that you reviewed the items, accept the Disclaimer, and take responsibility for the cleanup. The link in the confirmation sheet opens the full text.
 4. The app rescans automatically after cleanup and reports the result.
+
+To use **Recovery**, switch to it in the sidebar. Trash items can be restored with **Restore to…**, which copies the item into a folder you choose and leaves the original in the Trash. Finder's **Put Back** remains the way to return an item to its original location. **Time Machine & snapshots** opens Time Machine; Pro also lists local snapshots. Files already removed from the Trash are a different case: stop writing to the disk and use Time Machine or a dedicated recovery tool from a separate disk. PhotoRec is not bundled.
+
+To use **Disks**, switch to it in the sidebar. The view is read-only. **Check** (Pro) runs `diskutil verifyVolume` and shows its output. **Open Disk Utility** is used for partitioning, repair, and First Aid. macOS does not provide a general SSD bad-block surface scan through these views; SMART status and media-error counters are shown instead.
+
+### Advanced: full-disk largest files
+
+In **Pro** mode, **Largest files** opens a read-only scan of the startup disk's writable data volume. The first screen explains that the scan is outside the reviewed catalog and requires an acknowledgement before starting. Results are sorted by size and are not assessed for deletion safety. Moving selected files requires a second warning and checkbox, only uses the system Trash, and never permanently deletes. Unreadable folders are skipped; Full Disk Access may be required.
 
 ### Where does the space go?
 
@@ -58,15 +80,16 @@ The app is ad-hoc signed. Rebuilding, moving, or replacing it can make macOS ask
 
 ## Safety model
 
-- **Only reviewed catalog paths can be cleaned.** Neither the app nor the CLI accepts arbitrary paths.
+- **Routine cleanup uses reviewed catalog paths.** Neither the app nor the CLI accepts arbitrary paths for routine cleanup. The Pro full-disk largest-files flow is a separate advanced path, is read-only until a second confirmation, and can only move selected files to the Trash.
 - **Trash by default.** Permanent deletion needs an additional confirmation.
 - **User responsibility is enforced in the UI.** Every cleanup, including Move to Trash, requires the explicit responsibility acknowledgement described above.
 - **Needs-review items are never included in bulk selection.**
 - **Second validation before deletion.** `PathGuard` checks that the rule is cleanable, the target is still inside the allowed path, and an expanded child is a direct child of its rule root.
 - **Symbolic links are not followed.** Scans skip links, and deleting a folder never follows links to files outside it.
 - **No cleanup option for read-only paths.** Mail, Messages, local backups, Docker images, simulator devices, Steam game data, and `~/Downloads` are explained and recommended against deletion.
-- **System paths stay untouched.** `/Library/Caches`, `/System/Library/Caches`, and `/private/var/vm` are reference-only.
-- **Fully offline.** No network requests, analytics SDK, account, or auto-update page.
+- **Routine cleanup leaves system paths untouched.** `/Library/Caches`, `/System/Library/Caches`, and `/private/var/vm` are reference-only there. The Pro full-disk scan excludes `/private/var/vm` and the separate system volume, but it can still list files under `/Library` and other system data; every move still needs the second confirmation.
+- **Recovery is copy-based.** Trash recovery copies to a folder you choose and leaves the original in the Trash. Disk checks are read-only. No operation empties the Trash automatically.
+- **Fully offline.** No network requests, analytics SDK, account, or auto-update page. The app may open official websites or the PhotoRec guide in your browser when you click those links.
 
 ## Path catalog (excerpt)
 
@@ -124,7 +147,7 @@ The repository does not include prebuilt binaries. Requirements: macOS 14+, Swif
 git clone https://github.com/harithxu87/mingpan.git
 cd mingpan
 
-# Run 45 tests
+# Run 55 tests
 swift test
 
 # Check English/Chinese UI string coverage and format placeholders
@@ -160,7 +183,7 @@ REGENERATE_ICON=1 ./scripts/build_app.sh
 Sources/MingPanCore/        scanning, cleanup, path catalog, guards (no UI dependency)
 Sources/MingPan/            SwiftUI views, state, localization, confirmation flow
 Sources/MingPanCLI/         read-only scan CLI
-Tests/MingPanCoreTests/     45 Swift Testing tests
+Tests/MingPanCoreTests/     55 Swift Testing tests
 Resources/                  Info.plist, icons, en.lproj, zh-Hans.lproj
 scripts/                    build, install, icon generation
 docs/design.md              design and safety decisions
@@ -177,19 +200,22 @@ The repository, bundle identifier, and executable target retain the original `mi
 - The cleaner distinguishes Trash from permanent deletion; permanent deletion never calls the Trash handler; crafted items are rejected; deleting a folder does not follow inner symlinks.
 - English and Chinese catalogs have the same rules. UI key coverage and placeholder counts are checked by `scripts/check_localizations.py` (also run by `build_app.sh` when Python 3 is available).
 - App profiles resolve LarkShell, Cursor/Trae ShipIt caches, WorkBuddy BundleMigration, Qoder, Codex, JetBrains and other common names to the right developer. Versions are taken from installed app metadata; unknown cache folders are marked as unverified instead of inventing a publisher or version.
+- Largest-file scanner sorts by size, skips symlinks, honors excluded directories and cancellation, and never deletes. Recovery tests cover Trash scanning, copy restoration with conflict names, and invalid destinations. Disk tests read the real `diskutil` inventory and verify the read-only verify command shape.
 
 ### Known limitations
 
-- Only the reviewed built-in paths are covered. The app does not hunt for app leftovers, large files, browser history, or system logs.
+- Routine cleanup covers only the reviewed built-in catalog. The Pro full-disk scan is read-only, covers the startup disk's writable data volume only, and does not identify app leftovers or browser history.
+- Raw recovery of files already removed from the Trash is not implemented. Recovery mode restores from Trash, Time Machine, and local snapshots; PhotoRec/testdisk is not bundled and is only offered as guidance.
 - No automatic, background, or scheduled cleanup.
-- The app does not empty the Trash; that final decision stays with you.
+- The app does not empty the Trash; that final decision stays with you. Recovery only copies.
+- Disk management is read-only. Partitioning, repair, and First Aid are opened in Disk Utility. SMART status and media-error counters are shown, but macOS does not provide a general SSD surface bad-block scan through this app.
 - App profiles are a curated local catalog plus metadata from installed apps. Long-tail apps may only show the "unverified" metadata; versions are the installed app's version, not a version stored in the cache folder; profile text can become outdated after an app update.
 - The project is built and verified on Apple Silicon; Intel Macs need their own build.
 - The local build is ad-hoc signed, not notarized. When sending a built app to another Mac, the first launch may require allowing it in **System Settings → Privacy & Security**, or right-clicking and choosing Open.
 
 ## Disclaimer and responsibility
 
-MingDisk only acts after you review the selected paths and confirm the cleanup. You are responsible for the cleanup you confirm, for verifying the paths, and for keeping backups. The software is provided "as is", without warranties. To the maximum extent permitted by applicable law, the developer is not liable for data loss or other damages; liability that cannot be excluded by law is preserved. This is not legal advice. Read the full English and Chinese text in [DISCLAIMER.md](DISCLAIMER.md).
+MingDisk only acts after you review and confirm the operation. You are responsible for cleanup and full-disk scan selections, for verifying paths, for confirming you have the right to delete files, and for keeping backups. Recovery copies and disk checks do not guarantee success. The software is provided "as is", without warranties. To the maximum extent permitted by applicable law, the developer is not liable for data loss or other damages; liability that cannot be excluded by law is preserved. This is not legal advice. Read the full English and Chinese text in [DISCLAIMER.md](DISCLAIMER.md).
 
 By using MingDisk, you acknowledge and accept the disclaimer and the MIT license.
 

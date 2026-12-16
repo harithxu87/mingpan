@@ -5,6 +5,7 @@ import SwiftUI
 struct ProfileSheet: View {
     let profile: ResolvedAppProfile
 
+    @EnvironmentObject private var model: AppModel
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -23,7 +24,9 @@ struct ProfileSheet: View {
                         websiteRow(website)
                     }
 
-                    InfoRow(label: L10n.string("资料"), text: sourceNote)
+                    if model.isProfessional {
+                        InfoRow(label: L10n.string("资料"), text: sourceNote)
+                    }
                 }
                 .padding(16)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -140,7 +143,10 @@ struct ProfileSheet: View {
                         .foregroundStyle(.primary.opacity(0.9))
                 } else {
                     ForEach(profile.installedApps) { app in
-                        InstalledApplicationRow(app: app)
+                        InstalledApplicationRow(
+                            app: app,
+                            showsBundleIdentifier: model.isProfessional
+                        )
                     }
                 }
 
@@ -195,6 +201,7 @@ struct ProfileSheet: View {
 
 private struct InstalledApplicationRow: View {
     let app: InstalledApplication
+    let showsBundleIdentifier: Bool
 
     var body: some View {
         HStack(alignment: .top, spacing: 9) {
@@ -215,12 +222,14 @@ private struct InstalledApplicationRow: View {
                         .foregroundStyle(.secondary)
                         .monospacedDigit()
                 }
-                Text("Bundle ID: \(app.bundleIdentifier)")
-                    .font(.system(size: 10.5, design: .monospaced))
-                    .foregroundStyle(.tertiary)
-                    .lineLimit(1)
-                    .truncationMode(.middle)
-                    .help(app.bundleIdentifier)
+                if showsBundleIdentifier {
+                    Text("Bundle ID: \(app.bundleIdentifier)")
+                        .font(.system(size: 10.5, design: .monospaced))
+                        .foregroundStyle(.tertiary)
+                        .lineLimit(1)
+                        .truncationMode(.middle)
+                        .help(app.bundleIdentifier)
+                }
             }
 
             Spacer(minLength: 8)

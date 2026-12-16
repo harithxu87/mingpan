@@ -28,7 +28,7 @@ enum SidebarFilter: Hashable {
     var subtitle: String {
         switch self {
         case .all:
-            return L10n.string("只清理白名单路径，每一项都写清楚原因。")
+            return L10n.string("默认只清理白名单路径，每一项都写清楚原因。")
         case .category(let category):
             switch category {
             case .caches:
@@ -49,6 +49,7 @@ enum ActiveSheet: Identifiable {
     case safety
     case disclaimer
     case profile(ResolvedAppProfile)
+    case largestFiles
 
     var id: String {
         switch self {
@@ -60,6 +61,8 @@ enum ActiveSheet: Identifiable {
             return "disclaimer"
         case .profile(let profile):
             return "profile::\(profile.id)"
+        case .largestFiles:
+            return "largest-files"
         }
     }
 }
@@ -81,6 +84,14 @@ struct OutcomeBanner: Identifiable {
 final class AppModel: ObservableObject {
     let homeURL: URL = FileManager.default.homeDirectoryForCurrentUser
 
+    @Published var mode: AppMode = .clean
+    @Published var userLevel: UserLevel = UserLevel(
+        rawValue: UserDefaults.standard.string(forKey: "MingDisk.userLevel") ?? ""
+    ) ?? .novice {
+        didSet {
+            UserDefaults.standard.set(userLevel.rawValue, forKey: "MingDisk.userLevel")
+        }
+    }
     @Published var filter: SidebarFilter = .all
     @Published var searchText = ""
     @Published var results: [RuleScanResult] = []
@@ -117,6 +128,10 @@ final class AppModel: ObservableObject {
     }
 
     // MARK: - Derived state
+
+    var isProfessional: Bool {
+        userLevel == .professional
+    }
 
     var allItems: [CleanupItem] {
         results.flatMap { $0.items }

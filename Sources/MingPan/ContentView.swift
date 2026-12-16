@@ -8,22 +8,30 @@ struct ContentView: View {
         HStack(spacing: 0) {
             SidebarView()
 
-            VStack(spacing: 0) {
-                HeaderView()
-                Hairline()
-                SummaryStrip()
-                ScrollView {
-                    scrollContent
+            Group {
+                switch model.mode {
+                case .clean:
+                    cleanWorkspace
+                case .recover:
+                    RecoveryModeView()
+                case .disks:
+                    DisksModeView()
                 }
-                Hairline()
-                BottomBar()
             }
-            .background(mainBackground)
+            .transition(.opacity)
         }
         .frame(minWidth: 1080, minHeight: 720)
         .background(Theme.canvas)
+        .animation(.easeInOut(duration: 0.18), value: model.mode)
         .task {
-            model.startScanIfNeeded()
+            if model.mode == .clean {
+                model.startScanIfNeeded()
+            }
+        }
+        .onChange(of: model.mode) { _, newMode in
+            if newMode == .clean {
+                model.startScanIfNeeded()
+            }
         }
         .sheet(item: $model.activeSheet) { sheet in
             switch sheet {
@@ -37,6 +45,8 @@ struct ContentView: View {
                 DisclaimerSheet()
             case .profile(let profile):
                 ProfileSheet(profile: profile)
+            case .largestFiles:
+                LargestFilesSheet()
             }
         }
         .alert(
@@ -52,6 +62,20 @@ struct ContentView: View {
         } message: {
             Text(model.errorMessage ?? "")
         }
+    }
+
+    private var cleanWorkspace: some View {
+        VStack(spacing: 0) {
+            HeaderView()
+            Hairline()
+            SummaryStrip()
+            ScrollView {
+                scrollContent
+            }
+            Hairline()
+            BottomBar()
+        }
+        .background(mainBackground)
     }
 
     private var mainBackground: some View {

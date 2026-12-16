@@ -6,89 +6,21 @@ struct SidebarView: View {
     @EnvironmentObject private var model: AppModel
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 18) {
+        VStack(alignment: .leading, spacing: 14) {
             brandHeader
             DiskUsageCard(usage: model.diskUsage)
+            modeSwitcher
+            userLevelSwitcher
 
-            VStack(alignment: .leading, spacing: 4) {
-                Text("浏览")
-                    .font(.system(size: 10.5, weight: .semibold))
-                    .foregroundStyle(.secondary)
-                    .padding(.horizontal, 8)
-                    .padding(.bottom, 2)
-
-                SidebarRow(
-                    filter: .all,
-                    count: model.totalRuleCount
-                )
-                ForEach(CleanupCategory.allCases) { category in
-                    SidebarRow(
-                        filter: .category(category),
-                        count: model.ruleCount(for: category)
-                    )
-                }
+            if model.mode == .clean {
+                browseSection
+            } else {
+                modeInfoSection
             }
 
-            Spacer(minLength: 8)
-
-            if model.hasPermissionIssue {
-                Button {
-                    model.openFullDiskAccessSettings()
-                } label: {
-                    HStack(alignment: .top, spacing: 8) {
-                        Image(systemName: "lock.open.fill")
-                            .font(.system(size: 11, weight: .semibold))
-                            .foregroundStyle(Theme.caution)
-                            .padding(.top, 1)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("部分目录不可读")
-                                .font(.system(size: 11.5, weight: .semibold))
-                            Text("点此授权完全磁盘访问")
-                                .font(.system(size: 10.5))
-                                .foregroundStyle(.secondary)
-                        }
-                        Spacer(minLength: 0)
-                    }
-                    .padding(10)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(
-                        RoundedRectangle(cornerRadius: 10, style: .continuous)
-                            .fill(Theme.caution.opacity(0.09))
-                    )
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 10, style: .continuous)
-                            .strokeBorder(Theme.caution.opacity(0.18), lineWidth: 1)
-                    )
-                }
-                .buttonStyle(.plain)
-                .help("打开系统设置中的完全磁盘访问权限")
-            }
-
-            VStack(alignment: .leading, spacing: 8) {
-                Label("扫描只在本机进行，不上传", systemImage: "lock.shield")
-                    .font(.system(size: 10.5))
-                    .foregroundStyle(.secondary)
-                Button {
-                    model.activeSheet = .safety
-                } label: {
-                    Label("安全说明", systemImage: "shield.lefthalf.filled")
-                        .font(.system(size: 11.5, weight: .medium))
-                        .foregroundStyle(Theme.brand)
-                }
-                .buttonStyle(.plain)
-                .help("查看清理边界与安全设计")
-
-                Button {
-                    model.activeSheet = .disclaimer
-                } label: {
-                    Label(L10n.string("免责声明"), systemImage: "doc.text")
-                        .font(.system(size: 11.5, weight: .medium))
-                        .foregroundStyle(Theme.brand)
-                }
-                .buttonStyle(.plain)
-                .help(L10n.string("查看免责声明"))
-            }
-            .padding(.horizontal, 8)
+            Spacer(minLength: 4)
+            permissionBanner
+            footer
         }
         .padding(.horizontal, 16)
         .padding(.top, 18)
@@ -113,12 +45,246 @@ struct SidebarView: View {
             VStack(alignment: .leading, spacing: 1) {
                 Text("明盘")
                     .font(.system(size: 21, weight: .bold, design: .rounded))
-                Text("看得懂的磁盘清理")
+                Text("看得懂的磁盘工具")
                     .font(.system(size: 10.5))
                     .foregroundStyle(.secondary)
             }
         }
         .padding(.horizontal, 4)
+    }
+
+    private var modeSwitcher: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text("模式")
+                .font(.system(size: 10.5, weight: .semibold))
+                .foregroundStyle(.secondary)
+                .padding(.horizontal, 8)
+
+            HStack(spacing: 3) {
+                ForEach(AppMode.allCases) { mode in
+                    SidebarModeButton(mode: mode)
+                }
+            }
+            .padding(3)
+            .background(
+                RoundedRectangle(cornerRadius: 11, style: .continuous)
+                    .fill(Color.primary.opacity(0.045))
+            )
+        }
+        .padding(.horizontal, 2)
+    }
+
+    private var userLevelSwitcher: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 5) {
+                Text("操作风格")
+                    .font(.system(size: 10.5, weight: .semibold))
+                    .foregroundStyle(.secondary)
+                Spacer(minLength: 0)
+                Image(systemName: model.userLevel.symbolName)
+                    .font(.system(size: 10, weight: .semibold))
+                    .foregroundStyle(.tertiary)
+                    .help(model.userLevel.detail)
+            }
+            .padding(.horizontal, 8)
+
+            HStack(spacing: 0) {
+                ForEach(UserLevel.allCases) { level in
+                    SidebarLevelButton(level: level)
+                }
+            }
+            .padding(2)
+            .background(
+                RoundedRectangle(cornerRadius: 9, style: .continuous)
+                    .fill(Color.primary.opacity(0.04))
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 9, style: .continuous)
+                    .strokeBorder(Theme.hairline, lineWidth: 1)
+            )
+        }
+        .padding(.horizontal, 2)
+    }
+
+    private var browseSection: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text("浏览")
+                .font(.system(size: 10.5, weight: .semibold))
+                .foregroundStyle(.secondary)
+                .padding(.horizontal, 8)
+                .padding(.bottom, 2)
+
+            SidebarRow(
+                filter: .all,
+                count: model.totalRuleCount
+            )
+            ForEach(CleanupCategory.allCases) { category in
+                SidebarRow(
+                    filter: .category(category),
+                    count: model.ruleCount(for: category)
+                )
+            }
+        }
+    }
+
+    private var modeInfoSection: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Label(model.mode.title, systemImage: model.mode.symbolName)
+                .font(.system(size: 11.5, weight: .semibold))
+                .foregroundStyle(model.mode.accent)
+
+            Text(
+                model.mode == .recover
+                    ? L10n.string("从废纸篓、Time Machine 和本地快照找回文件。恢复只复制，不清空废纸篓。")
+                    : L10n.string("只读查看卷和健康状态。分区、修复请用磁盘工具。")
+            )
+            .font(.system(size: 11))
+            .foregroundStyle(.secondary)
+            .fixedSize(horizontal: false, vertical: true)
+
+            if !model.isProfessional {
+                Text(L10n.string("新手模式隐藏高级选项；可在上方切换。"))
+                    .font(.system(size: 10.5))
+                    .foregroundStyle(.tertiary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .padding(10)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .fill(model.mode.accent.opacity(0.07))
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .strokeBorder(model.mode.accent.opacity(0.14), lineWidth: 1)
+        )
+    }
+
+    @ViewBuilder
+    private var permissionBanner: some View {
+        if model.hasPermissionIssue {
+            Button {
+                model.openFullDiskAccessSettings()
+            } label: {
+                HStack(alignment: .top, spacing: 8) {
+                    Image(systemName: "lock.open.fill")
+                        .font(.system(size: 11, weight: .semibold))
+                        .foregroundStyle(Theme.caution)
+                        .padding(.top, 1)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("部分目录不可读")
+                            .font(.system(size: 11.5, weight: .semibold))
+                        Text("点此授权完全磁盘访问")
+                            .font(.system(size: 10.5))
+                            .foregroundStyle(.secondary)
+                    }
+                    Spacer(minLength: 0)
+                }
+                .padding(10)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(
+                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                        .fill(Theme.caution.opacity(0.09))
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                        .strokeBorder(Theme.caution.opacity(0.18), lineWidth: 1)
+                )
+            }
+            .buttonStyle(.plain)
+            .help("打开系统设置中的完全磁盘访问权限")
+        }
+    }
+
+    private var footer: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Label("扫描只在本机进行，不上传", systemImage: "lock.shield")
+                .font(.system(size: 10.5))
+                .foregroundStyle(.secondary)
+            Button {
+                model.activeSheet = .safety
+            } label: {
+                Label("安全说明", systemImage: "shield.lefthalf.filled")
+                    .font(.system(size: 11.5, weight: .medium))
+                    .foregroundStyle(Theme.brand)
+            }
+            .buttonStyle(.plain)
+            .help("查看清理边界与安全设计")
+
+            Button {
+                model.activeSheet = .disclaimer
+            } label: {
+                Label(L10n.string("免责声明"), systemImage: "doc.text")
+                    .font(.system(size: 11.5, weight: .medium))
+                    .foregroundStyle(Theme.brand)
+            }
+            .buttonStyle(.plain)
+            .help(L10n.string("查看免责声明"))
+        }
+        .padding(.horizontal, 8)
+    }
+}
+
+private struct SidebarModeButton: View {
+    @EnvironmentObject private var model: AppModel
+    let mode: AppMode
+
+    private var isSelected: Bool { model.mode == mode }
+
+    var body: some View {
+        Button {
+            model.mode = mode
+        } label: {
+            VStack(spacing: 3) {
+                Image(systemName: mode.symbolName)
+                    .font(.system(size: 12, weight: .semibold))
+                Text(mode.title)
+                    .font(.system(size: 10.5, weight: .semibold))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.78)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 7)
+            .foregroundStyle(isSelected ? mode.accent : Color.secondary)
+            .background(
+                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    .fill(isSelected ? mode.accent.opacity(0.16) : Color.clear)
+            )
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .help(mode.subtitle)
+        .accessibilityLabel(mode.title)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+}
+
+private struct SidebarLevelButton: View {
+    @EnvironmentObject private var model: AppModel
+    let level: UserLevel
+
+    private var isSelected: Bool { model.userLevel == level }
+
+    var body: some View {
+        Button {
+            model.userLevel = level
+        } label: {
+            Text(level.title)
+                .font(.system(size: 11, weight: isSelected ? .semibold : .regular))
+                .foregroundStyle(isSelected ? Theme.brand : Color.secondary)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 5)
+                .background(
+                    RoundedRectangle(cornerRadius: 7, style: .continuous)
+                        .fill(isSelected ? Theme.brand.opacity(0.14) : Color.clear)
+                )
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .help(level.detail)
+        .accessibilityLabel(level.title)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }
 

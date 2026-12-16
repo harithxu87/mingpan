@@ -148,6 +148,7 @@ struct SearchField: View {
 
 struct PrimaryButtonStyle: ButtonStyle {
     @Environment(\.isEnabled) private var isEnabled
+    var tint: Color = Theme.brandDeep
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
@@ -157,7 +158,7 @@ struct PrimaryButtonStyle: ButtonStyle {
             .padding(.vertical, 9)
             .background(
                 RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .fill(Theme.brandDeep)
+                    .fill(tint)
                     .opacity(isEnabled ? (configuration.isPressed ? 0.82 : 1) : 0.32)
             )
             .scaleEffect(configuration.isPressed ? 0.985 : 1)

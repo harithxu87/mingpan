@@ -45,8 +45,8 @@ struct SafetySheet: View {
             VStack(alignment: .leading, spacing: 11) {
                 SafetyPoint(
                     icon: "list.bullet.clipboard",
-                    title: L10n.string("只清理白名单路径"),
-                    detail: L10n.string("清理目标来自内置路径词典，不能手动输入任意路径；清理前还会再次校验路径边界。")
+                    title: L10n.string("默认只清理白名单路径"),
+                    detail: L10n.string("常规清理目标来自内置路径词典，清理前再次校验边界。专业模式的全盘大文件是单独的高级流程，不在白名单内，移入废纸篓前需再次确认。")
                 )
                 SafetyPoint(
                     icon: "trash",
@@ -86,7 +86,7 @@ struct SafetySheet: View {
             )
 
             HStack {
-                Text("不会自动清理、不会定时清理、不会清理废纸篓。")
+                Text("不会自动清理、不会定时清理、不会清理废纸篓；恢复只复制，磁盘检查只读。")
                     .font(.system(size: 10.5))
                     .foregroundStyle(.secondary)
                 Spacer()

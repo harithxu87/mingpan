@@ -18,11 +18,17 @@ enum Theme {
     )
     static let caution = Color(nsColor: .systemOrange)
     static let reference = Color(nsColor: .systemGray)
+    static let recovery = Color(nsColor: .systemBlue)
+    static let disk = Color(nsColor: .systemIndigo)
     static let card = Color(nsColor: .controlBackgroundColor)
     static let canvas = Color(nsColor: .windowBackgroundColor)
     static let hairline = Color.primary.opacity(0.08)
 
     static let sidebarWidth: CGFloat = 238
+
+    static func accent(for mode: AppMode) -> Color {
+        mode.accent
+    }
 
     static func riskColor(_ risk: RiskLevel) -> Color {
         switch risk {

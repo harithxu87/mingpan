@@ -22,6 +22,17 @@ struct HeaderView: View {
             SearchField(text: $model.searchText)
                 .frame(width: 228)
 
+            if model.isProfessional {
+                Button {
+                    model.activeSheet = .largestFiles
+                } label: {
+                    Label("全盘大文件", systemImage: "externaldrive")
+                }
+                .buttonStyle(SecondaryButtonStyle())
+                .disabled(model.isCleaning)
+                .help("全盘只读扫描，找出最大文件；移入废纸篓前会再次确认")
+            }
+
             Button {
                 model.startScan()
             } label: {
