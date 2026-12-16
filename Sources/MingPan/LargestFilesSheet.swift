@@ -149,7 +149,10 @@ struct LargestFilesSheet: View {
                     : store.progress.currentPath)
                     .font(.system(size: 10.5, design: .monospaced))
                     .foregroundStyle(.secondary)
-                    .lineLimit(2)
+                    // Reserve both lines even while the current path is one
+                    // line long; otherwise the sheet height changes as long
+                    // paths are added and removed.
+                    .lineLimit(2, reservesSpace: true)
                     .truncationMode(.middle)
                     .textSelection(.enabled)
             }
