@@ -86,7 +86,7 @@ final class AerialStore: ObservableObject {
         defer { isBusy = false }
 
         do {
-            _ = try await AerialAdmin.run(
+            _ = try await PrivilegedRunner.run(
                 shellCommand: AerialService.autoDownloadCommand(disabled: disabled)
             )
             successMessage = disabled
@@ -111,45 +111,11 @@ final class AerialStore: ObservableObject {
         defer { isBusy = false }
 
         do {
-            _ = try await AerialAdmin.run(shellCommand: command)
+            _ = try await PrivilegedRunner.run(shellCommand: command)
             successMessage = L10n.format("已移除 %d 个动态壁纸视频。", paths.count)
             await scan()
         } catch {
             errorMessage = error.localizedDescription
         }
-    }
-}
-
-private enum AerialAdmin {
-    struct AdminError: LocalizedError {
-        let message: String
-        var errorDescription: String? { message }
-    }
-
-    static func run(shellCommand: String) async throws -> String {
-        let script = AerialService.adminAppleScript(shellCommand: shellCommand)
-        return try await Task.detached(priority: .userInitiated) {
-            let process = Process()
-            process.executableURL = URL(fileURLWithPath: "/usr/bin/osascript")
-            process.arguments = ["-e", script]
-            let output = Pipe()
-            let errorPipe = Pipe()
-            process.standardOutput = output
-            process.standardError = errorPipe
-            try process.run()
-            process.waitUntilExit()
-
-            let stdout = String(data: output.fileHandleForReading.readDataToEndOfFile(), encoding: .utf8) ?? ""
-            let stderr = String(data: errorPipe.fileHandleForReading.readDataToEndOfFile(), encoding: .utf8) ?? ""
-            if process.terminationStatus != 0 {
-                let lower = stderr.lowercased()
-                if lower.contains("-128") || lower.contains("user canceled") || lower.contains("用户取消") {
-                    throw AdminError(message: L10n.string("管理员操作已取消。"))
-                }
-                let message = stderr.trimmingCharacters(in: .whitespacesAndNewlines)
-                throw AdminError(message: message.isEmpty ? L10n.string("管理员操作失败。") : message)
-            }
-            return stdout.trimmingCharacters(in: .whitespacesAndNewlines)
-        }.value
     }
 }

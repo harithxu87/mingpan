@@ -27,6 +27,11 @@ struct SystemDataSheet: View {
                         if let message = store.errorMessage {
                             RiskCallout(risk: .caution, text: message)
                         }
+                        if store.canAdminTrash {
+                            adminFallbackBanner
+                        } else if report.entries.contains(where: { $0.permissionDenied || $0.isIncomplete }) {
+                            permissionReadBanner
+                        }
                         leftoverSummary(report)
                         leftoverCleanupBar
                         leftoverSections(report)
@@ -111,16 +116,55 @@ struct SystemDataSheet: View {
     }
 
     private var loading: some View {
-        VStack(spacing: 12) {
-            Spacer(minLength: 80)
-            ProgressView()
-                .controlSize(.large)
-            Text("正在分析 System Data 和已安装应用…")
-                .font(.system(size: 13, weight: .semibold))
-            Text("会测量用户资源库和部分系统目录，可能需要几十秒。")
-                .font(.system(size: 11.5))
-                .foregroundStyle(.secondary)
-            Spacer(minLength: 80)
+        VStack(spacing: 14) {
+            Spacer(minLength: 70)
+            ZStack {
+                Circle()
+                    .fill(Theme.brand.opacity(0.1))
+                Image(systemName: "chart.pie.fill")
+                    .font(.system(size: 22, weight: .semibold))
+                    .foregroundStyle(Theme.brand)
+            }
+            .frame(width: 56, height: 56)
+
+            VStack(spacing: 4) {
+                Text("正在分析 System Data 和已安装应用…")
+                    .font(.system(size: 13.5, weight: .semibold))
+                Text("会测量用户资源库和部分系统目录，可能需要几十秒。")
+                    .font(.system(size: 11.5))
+                    .foregroundStyle(.secondary)
+            }
+
+            VStack(spacing: 6) {
+                HStack(alignment: .firstTextBaseline) {
+                    Text(L10n.string("预估分析进度"))
+                        .font(.system(size: 11, weight: .medium))
+                        .foregroundStyle(.secondary)
+                    Spacer(minLength: 8)
+                    Text("\(Int(store.scanProgress * 100))%")
+                        .font(.system(size: 26, weight: .bold, design: .rounded))
+                        .monospacedDigit()
+                        .foregroundStyle(Theme.brand)
+                }
+                ProgressView(value: store.scanProgress)
+                    .progressViewStyle(.linear)
+                    .tint(Theme.brand)
+                Text(L10n.string("进度为基于耗时的估算；大目录可能需要更久。"))
+                    .font(.system(size: 10))
+                    .foregroundStyle(.tertiary)
+            }
+            .padding(16)
+            .frame(width: 380)
+            .background(
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .fill(Theme.card)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .strokeBorder(Theme.hairline, lineWidth: 1)
+            )
+
+            Spacer(minLength: 70)
         }
         .frame(maxWidth: .infinity)
     }
@@ -238,7 +282,7 @@ struct SystemDataSheet: View {
                 }
             }
             .buttonStyle(PrimaryButtonStyle())
-            .disabled(store.selectedCandidates.isEmpty || store.isCleaning)
+            .disabled(store.selectedCandidates.isEmpty || store.isCleaning || store.isLoading)
         }
         .padding(11)
         .background(
@@ -342,6 +386,94 @@ struct SystemDataSheet: View {
                 )
             }
         }
+    }
+
+    private var adminFallbackBanner: some View {
+        HStack(alignment: .top, spacing: 10) {
+            Image(systemName: "lock.shield.fill")
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(Theme.caution)
+                .padding(.top, 1)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(L10n.string("部分项目受 macOS 应用数据权限保护"))
+                    .font(.system(size: 12.5, weight: .semibold))
+                Text(L10n.format("有 %d 个路径未能正常移到废纸篓。选择已保留；可以授权完全磁盘访问权限后重试，或以管理员身份移动。", store.adminFallbackPaths.count))
+                    .font(.system(size: 11.5))
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 8)
+            Button {
+                model.openFullDiskAccessSettings()
+            } label: {
+                Text(L10n.string("去授权"))
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(Theme.brand)
+            }
+            .buttonStyle(.plain)
+            Button {
+                Task { await store.adminTrashFailed() }
+            } label: {
+                HStack(spacing: 5) {
+                    if store.isCleaning {
+                        ProgressView()
+                            .controlSize(.small)
+                            .scaleEffect(0.7)
+                    } else {
+                        Image(systemName: "lock.open")
+                    }
+                    Text(L10n.string("以管理员身份移到废纸篓"))
+                }
+                .font(.system(size: 11, weight: .semibold))
+                .foregroundStyle(Theme.caution)
+            }
+            .buttonStyle(.plain)
+            .disabled(store.isCleaning)
+        }
+        .padding(12)
+        .background(
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .fill(Theme.caution.opacity(0.075))
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .strokeBorder(Theme.caution.opacity(0.16), lineWidth: 1)
+        )
+    }
+
+    private var permissionReadBanner: some View {
+        HStack(alignment: .top, spacing: 10) {
+            Image(systemName: "lock.open.fill")
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(Theme.caution)
+                .padding(.top, 1)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(L10n.string("部分受保护目录未能完整读取"))
+                    .font(.system(size: 12.5, weight: .semibold))
+                Text(L10n.string("如需查看或清理其他应用容器，请把「明盘」加入完全磁盘访问权限，或使用管理员方式移动选中的残留。"))
+                    .font(.system(size: 11.5))
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 8)
+            Button {
+                model.openFullDiskAccessSettings()
+            } label: {
+                Text(L10n.string("去授权"))
+                    .font(.system(size: 11.5, weight: .semibold))
+                    .foregroundStyle(Theme.brand)
+            }
+            .buttonStyle(.plain)
+        }
+        .padding(12)
+        .background(
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .fill(Theme.caution.opacity(0.075))
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .strokeBorder(Theme.caution.opacity(0.16), lineWidth: 1)
+        )
     }
 
     private func action(for entry: SystemDataEntry) -> (title: String, run: () -> Void)? {

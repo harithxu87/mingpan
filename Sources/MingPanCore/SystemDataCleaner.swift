@@ -5,12 +5,20 @@ public struct SystemDataCleanupFailure: Identifiable, Sendable, Equatable {
     public let bundleIdentifier: String
     public let path: String
     public let message: String
+    public let isPermission: Bool
 
-    public init(id: String, bundleIdentifier: String, path: String, message: String) {
+    public init(
+        id: String,
+        bundleIdentifier: String,
+        path: String,
+        message: String,
+        isPermission: Bool = false
+    ) {
         self.id = id
         self.bundleIdentifier = bundleIdentifier
         self.path = path
         self.message = message
+        self.isPermission = isPermission
     }
 }
 
@@ -140,7 +148,8 @@ public struct SystemDataCleaner {
                     succeeded.append(target.path)
                     bytes += path.bytes
                 } catch {
-                    let message = SizeCalculator.isPermissionError(error)
+                    let permission = SizeCalculator.isPermissionError(error)
+                    let message = permission
                         ? AppEnvironment.text(
                             "没有清理权限，可能需要在系统设置中授权。",
                             "No permission to clean. You may need to grant access in System Settings."
@@ -154,7 +163,8 @@ public struct SystemDataCleaner {
                             id: path.id,
                             bundleIdentifier: candidate.bundleIdentifier,
                             path: path.path,
-                            message: message
+                            message: message,
+                            isPermission: permission
                         )
                     )
                 }
@@ -167,6 +177,52 @@ public struct SystemDataCleaner {
             failures: failures,
             bytes: bytes
         )
+    }
+
+    /// Builds an administrator shell command that moves validated leftovers to
+    /// the user's Trash. Used only as an explicit fallback when TCC blocks a
+    /// normal `FileManager.trashItem` operation. Existing Trash names are kept
+    /// by choosing a numbered destination.
+    public static func adminTrashCommand(paths: [String], home: URL) -> String? {
+        let valid = paths.compactMap { raw -> String? in
+            let target = URL(fileURLWithPath: raw).standardizedFileURL
+            guard isAllowedPath(target, home: home), !isSymbolicLink(target),
+                  FileManager.default.fileExists(atPath: target.path) else {
+                return nil
+            }
+            return target.path
+        }
+        guard !valid.isEmpty else { return nil }
+        let trash = home.appendingPathComponent(".Trash", isDirectory: true).path
+        var script = "set -e\n/bin/mkdir -p \(shellQuote(trash))\n"
+        for source in valid {
+            script += "src=\(shellQuote(source))\n"
+            script += "base=$(/usr/bin/basename \"$src\")\n"
+            script += "dest=\(shellQuote(trash))/\"$base\"\n"
+            script += "n=1\n"
+            script += "while [ -e \"$dest\" ]; do n=$((n+1)); dest=\(shellQuote(trash))/\"$base $n\"; done\n"
+            script += "/bin/mv \"$src\" \"$dest\"\n"
+        }
+        return script
+    }
+
+    private static func isAllowedPath(_ target: URL, home: URL) -> Bool {
+        let roots = allowedRoots.map {
+            home.appendingPathComponent($0, isDirectory: true).standardizedFileURL
+        }
+        let homePath = home.standardizedFileURL.path
+        guard target.path.hasPrefix(homePath + "/") else { return false }
+        return roots.contains { root in
+            target.deletingLastPathComponent().standardizedFileURL.path == root.path
+        }
+    }
+
+    private static func isSymbolicLink(_ url: URL) -> Bool {
+        (try? url.resourceValues(forKeys: [.isSymbolicLinkKey]).isSymbolicLink) == true
+    }
+
+    private static func shellQuote(_ value: String) -> String {
+        "'" + value.replacingOccurrences(of: "'", with: "'\\''") + "'"
     }
 
     private func isAllowed(_ target: URL, roots: [URL], home: URL) -> Bool {

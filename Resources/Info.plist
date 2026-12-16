@@ -33,6 +33,8 @@
 	<string>14.0</string>
 	<key>NSAppleMusicUsageDescription</key>
 	<string>MingDisk only reads folder sizes and file metadata to explain disk usage. It does not modify, play, or delete your music or media library. macOS may request this permission while inspecting system folders.</string>
+	<key>NSAppDataUsageDescription</key>
+	<string>MingDisk can inspect and move leftover data from uninstalled apps to the Trash after you confirm. It asks before accessing data in other apps.</string>
 	<key>NSDownloadsFolderUsageDescription</key>
 	<string>MingDisk only reads the size and file list of your Downloads folder to explain its disk usage. It never deletes files there automatically.</string>
 	<key>NSHighResolutionCapable</key>

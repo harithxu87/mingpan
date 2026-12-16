@@ -72,6 +72,8 @@
 
 候选检测是启发式的：没有匹配到已安装应用的 Bundle ID 并不代表一定是可删的残留，helper、插件、CLI 工具和共享组件都可能误报。清理前会重新校验用户资源库根目录、符号链接和当前已安装应用 Bundle ID，并且不声称能精确复现 macOS 的分区分类。
 
+分析页面显示的是基于耗时的预估百分比，不是逐文件进度。如果 macOS 的 App Data/完全磁盘访问权限保护阻止了某些选中残留，成功项仍会正常移入废纸篓，失败项会保持选中。页面随后提供**去授权**或显式的**以管理员身份移到废纸篓**备用入口；管理员方式只处理通过相同根目录/符号链接校验的权限失败路径，并以不覆盖的方式移动到用户废纸篓，不会永久删除。
+
 ### 高级：动态壁纸与屏保
 
 **专业工具**菜单可以打开「动态壁纸与屏保」。它会读取 `entries.json`、本地化的 `TVIdleScreenStrings.bundle`、预览 JPG、已下载的 UUID `.mov` 视频、当前壁纸 URL 和轮播状态。每个已下载素材会显示预览、中文名称、分类、大小，以及“当前/可移除”状态。
@@ -178,7 +180,7 @@
 git clone https://github.com/harithxu87/mingpan.git
 cd mingpan
 
-# 运行 73 个测试
+# 运行 74 个测试
 swift test
 
 # 校验中英文界面字符串覆盖率和格式占位符
@@ -214,7 +216,7 @@ REGENERATE_ICON=1 ./scripts/build_app.sh
 Sources/MingPanCore/        扫描、清理、路径词典、路径守卫（无 UI 依赖）
 Sources/MingPan/            SwiftUI 界面、状态、本地化和确认流程
 Sources/MingPanCLI/         只读扫描命令行
-Tests/MingPanCoreTests/     73 个 Swift Testing 测试
+Tests/MingPanCoreTests/     74 个 Swift Testing 测试
 Resources/                  Info.plist、图标、en.lproj、zh-Hans.lproj
 scripts/                    构建、安装、图标生成
 docs/design.md              设计与安全决策
@@ -233,7 +235,7 @@ DISCLAIMER.md               用户责任与责任限制声明（中英文）
 - 应用资料能把 LarkShell、Cursor/Trae 的 ShipIt 缓存、WorkBuddy 的 BundleMigration、Qoder、Codex、JetBrains 等常见名称对应到正确的开发者和版本；版本来自已安装应用元数据；未识别的缓存目录会标记为未验证，不会编造发布者或版本。
 - 大文件扫描按大小排序、跳过符号链接、遵守排除目录与取消；恢复测试覆盖废纸篓扫描、复制恢复与重名、无效目标；磁盘测试读取本机 `diskutil` 清单并检查只读检查命令。
 - Docker 测试覆盖大小解析、样例 Docker JSON 输出、镜像/容器引用映射、CLI 覆盖、Docker.raw 大小读取、未运行错误，以及精确的镜像/容器移除命令。
-- 系统数据测试覆盖按 Bundle ID 聚合残留、排除 helper/系统项、可安全/需确认分类、用户资源库根目录与已安装应用守卫，以及移入废纸篓。
+- 系统数据测试覆盖按 Bundle ID 聚合残留、排除 helper/系统项、可安全/需确认分类、用户资源库根目录与已安装应用守卫、权限失败分类、移入废纸篓，以及管理员备用命令。
 - 动态壁纸测试覆盖中英文名称/分类、当前/轮播检测、预览和视频映射、实际占用统计、仅允许 UUID 的移除路径，以及管理员命令生成。
 
 ### 已知限制

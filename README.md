@@ -69,6 +69,8 @@ Leftover candidates are split into **safe to clean** (caches, saved state, HTTP/
 
 Candidate detection is heuristic. A candidate only means no installed app bundle ID matched; helpers, plug-ins, CLI tools, and shared components can be false positives. The flow re-checks the user Library roots, symlinks, and current installed bundle IDs before moving anything, and does not claim to reproduce macOS Storage categories exactly.
 
+The analysis screen shows an estimated percentage based on elapsed time; it is not a per-file progress counter. If macOS App Data/Full Disk Access protection blocks a selected leftover, the successful moves still complete and the failed candidates stay selected. The page then offers **Full Disk Access** or an explicit **Move to Trash as administrator** fallback. The fallback only accepts the permission-failed paths that passed the same roots/symlinks checks and moves them to the user's Trash with new unique names; it never permanently deletes them.
+
 ### Advanced: Dynamic wallpapers and screen savers
 
 The **Pro tools** menu opens **Dynamic wallpapers & screen savers**. It reads `entries.json`, the localized `TVIdleScreenStrings.bundle`, local preview JPGs, downloaded UUID `.mov` files, the current wallpaper URL, and shuffle state. Each downloaded asset shows its preview, localized name, category, size, and current/removable state.
@@ -177,7 +179,7 @@ The repository does not include prebuilt binaries. Requirements: macOS 14+, Swif
 git clone https://github.com/harithxu87/mingpan.git
 cd mingpan
 
-# Run 73 tests
+# Run 74 tests
 swift test
 
 # Check English/Chinese UI string coverage and format placeholders
@@ -213,7 +215,7 @@ REGENERATE_ICON=1 ./scripts/build_app.sh
 Sources/MingPanCore/        scanning, cleanup, path catalog, guards (no UI dependency)
 Sources/MingPan/            SwiftUI views, state, localization, confirmation flow
 Sources/MingPanCLI/         read-only scan CLI
-Tests/MingPanCoreTests/     73 Swift Testing tests
+Tests/MingPanCoreTests/     74 Swift Testing tests
 Resources/                  Info.plist, icons, en.lproj, zh-Hans.lproj
 scripts/                    build, install, icon generation
 docs/design.md              design and safety decisions
@@ -232,7 +234,7 @@ The repository, bundle identifier, and executable target retain the original `mi
 - App profiles resolve LarkShell, Cursor/Trae ShipIt caches, WorkBuddy BundleMigration, Qoder, Codex, JetBrains and other common names to the right developer. Versions are taken from installed app metadata; unknown cache folders are marked as unverified instead of inventing a publisher or version.
 - Largest-file scanner sorts by size, skips symlinks, honors excluded directories and cancellation, and never deletes. Recovery tests cover Trash scanning, Finder put-back metadata, copy restoration with conflict names, invalid destinations, put back, permanent delete, and empty Trash. Disk tests read the real `diskutil` inventory and verify the read-only verify command shape.
 - Docker tests cover size parsing, sample Docker JSON output, image/container reference mapping, the CLI override, Docker.raw size reading, daemon-unavailable errors, and exact image/container removal command shapes.
-- System Data tests cover leftover aggregation by bundle ID, helper/system exclusion, safe/confirm classification, user-Library-root and installed-app guards, and Trash moves.
+- System Data tests cover leftover aggregation by bundle ID, helper/system exclusion, safe/confirm classification, user-Library-root and installed-app guards, permission-failure classification, Trash moves, and the administrator fallback command.
 - Dynamic wallpaper tests cover localized names/categories, current/shuffle detection, preview and video mapping, allocated-size accounting, UUID-only removal paths, and admin command generation.
 
 ### Known limitations

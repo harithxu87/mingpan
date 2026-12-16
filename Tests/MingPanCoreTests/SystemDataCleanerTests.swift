@@ -44,6 +44,50 @@ struct SystemDataCleanerTests {
         #expect(FileManager.default.fileExists(atPath: trash.appendingPathComponent("com.deleted.pref.plist").path))
     }
 
+    @Test("权限失败打标，并能为受保护残留生成管理员移动命令")
+    func permissionFailureAndAdminFallback() throws {
+        let home = try TestSupport.makeTemporaryHome()
+        defer { TestSupport.remove(home) }
+        try TestSupport.writeFile("Library/Caches/com.deleted.app/cache.bin", bytes: 4096, in: home)
+        let report = SystemDataScanner.scan(
+            installedApps: [],
+            home: home,
+            includeSystemPaths: false
+        )
+        let cache = try #require(report.leftovers.first { $0.bundleIdentifier == "com.deleted.app" })
+        let denied = SystemDataCleaner(
+            fileManager: .default,
+            trashHandler: { _ in throw CocoaError(.fileWriteNoPermission) }
+        ).trash(candidates: [cache], home: home)
+        #expect(denied.failures.count == 1)
+        #expect(denied.failures.first?.isPermission == true)
+
+        let command = try #require(
+            SystemDataCleaner.adminTrashCommand(
+                paths: [cache.paths[0].path, "/tmp/not-user-library"],
+                home: home
+            )
+        )
+        #expect(command.contains("/bin/mkdir -p"))
+        #expect(command.contains("/bin/mv"))
+        #expect(command.contains("com.deleted.app"))
+        #expect(command.contains(".Trash"))
+        #expect(!command.contains("/tmp/not-user-library"))
+
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: "/bin/sh")
+        process.arguments = ["-c", command]
+        try process.run()
+        process.waitUntilExit()
+        #expect(process.terminationStatus == 0)
+        #expect(
+            FileManager.default.fileExists(
+                atPath: home.appendingPathComponent(".Trash/com.deleted.app").path
+            )
+        )
+        #expect(!FileManager.default.fileExists(atPath: cache.paths[0].path))
+    }
+
     @Test("拒绝系统项、已安装应用和越界路径")
     func rejectsUnsafeCandidates() throws {
         let home = try TestSupport.makeTemporaryHome()
