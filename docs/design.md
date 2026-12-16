@@ -96,6 +96,13 @@ MingDisk（中文名：明盘）是一款免费、离线、无订阅的 macOS �
 4. 自动更新通过 `launchctl disable/bootout` 和 `launchctl enable/kickstart` 控制 `system/com.apple.idleassetsd`，需要管理员权限；macOS 更新可能重新启用。
 5. 与 System Data 只读页不同，这是显式的高级管理页；不会删除当前壁纸、预览、entries 或 SQLite。
 
+### 引导式清理数据流
+
+1. 清理页默认显示 `GuidedCleanupView`，侧栏“清理方式”可在引导式和高级列表之间切换；选择保存在 `MingDisk.usesGuidedCleanup`。
+2. 五步：概览 → 可安全清理 → 需确认 → 仅供了解 → 最终确认。第 2 步通过 `AppModel.prepareGuidedCleanup()` 只预选可安全项；需确认项默认不选；仅供了解只读。
+3. 最终确认仍复用 `CleanupConfirmationSheet`，选择移入废纸篓或永久删除，并保留责任确认、免责声明和二次确认；引导页本身不删除任何文件。
+4. 清理完成后 `AppModel.banner` 驱动结果步骤。高级列表保留原有搜索、分类筛选和批量选择，和引导模式共用扫描结果与 `selectedIDs`。
+
 ### 废纸篓管理数据流
 
 1. 清理词典不再把废纸篓作为“仅供了解”规则；废纸篓由恢复模式管理。

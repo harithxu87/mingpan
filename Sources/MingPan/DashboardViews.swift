@@ -19,8 +19,10 @@ struct HeaderView: View {
 
             Spacer(minLength: 12)
 
-            SearchField(text: $model.searchText)
-                .frame(width: 228)
+            if !model.usesGuidedCleanup {
+                SearchField(text: $model.searchText)
+                    .frame(width: 228)
+            }
 
             if model.isProfessional {
                 Button {

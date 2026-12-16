@@ -94,6 +94,13 @@ final class AppModel: ObservableObject {
     let homeURL: URL = FileManager.default.homeDirectoryForCurrentUser
 
     @Published var mode: AppMode = .clean
+    @Published var usesGuidedCleanup: Bool = (
+        UserDefaults.standard.object(forKey: "MingDisk.usesGuidedCleanup") as? Bool ?? true
+    ) {
+        didSet {
+            UserDefaults.standard.set(usesGuidedCleanup, forKey: "MingDisk.usesGuidedCleanup")
+        }
+    }
     @Published var userLevel: UserLevel = UserLevel(
         rawValue: UserDefaults.standard.string(forKey: "MingDisk.userLevel") ?? ""
     ) ?? .novice {
@@ -204,12 +211,16 @@ final class AppModel: ObservableObject {
     }
 
     var pageTitle: String {
+        if usesGuidedCleanup, mode == .clean { return L10n.string("引导清理") }
         if !trimmedQuery.isEmpty { return L10n.string("搜索结果") }
         if filter == .all, let riskFilter { return riskFilter.label }
         return filter.title
     }
 
     var pageSubtitle: String {
+        if usesGuidedCleanup, mode == .clean {
+            return L10n.string("按步骤确认可清理内容，最后再选择移入废纸篓或永久删除。")
+        }
         if !trimmedQuery.isEmpty {
             if visibleResults.isEmpty {
                 return L10n.format("没有找到与「%@」匹配的路径。", trimmedQuery)
@@ -421,6 +432,23 @@ final class AppModel: ObservableObject {
     func clearSelection() {
         guard !isBusy else { return }
         selectedIDs.removeAll()
+    }
+
+    /// Starts a fresh guided run: only safe items are preselected. The final
+    /// confirmation sheet is still required before anything is cleaned.
+    func prepareGuidedCleanup() {
+        guard !isBusy else { return }
+        selectedIDs = Set(safeItems.map(\.id))
+    }
+
+    func switchCleanupMode(guided: Bool) {
+        guard !isBusy else { return }
+        usesGuidedCleanup = guided
+        if !guided {
+            riskFilter = nil
+            searchText = ""
+            filter = .all
+        }
     }
 
     // MARK: - Cleaning

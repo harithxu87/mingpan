@@ -74,12 +74,16 @@ struct ContentView: View {
         VStack(spacing: 0) {
             HeaderView()
             Hairline()
-            SummaryStrip()
-            ScrollView {
-                scrollContent
+            if model.usesGuidedCleanup {
+                GuidedCleanupView()
+            } else {
+                SummaryStrip()
+                ScrollView {
+                    scrollContent
+                }
+                Hairline()
+                BottomBar()
             }
-            Hairline()
-            BottomBar()
         }
         .background(mainBackground)
     }

@@ -37,24 +37,21 @@ MingDisk is a local macOS disk toolkit that refuses to treat "large" as "safe to
 
 Choose a mode in the sidebar:
 
-- **Cleanup** — the reviewed cache/log catalog, bulk safe selection, explicit confirmation, and Trash or permanent deletion.
+- **Cleanup** — a guided, step-by-step flow by default: review, confirm safe items, review needs-confirmation items, review reference items, then open the final cleanup confirmation. The advanced rule list is still available from the sidebar; it keeps bulk selection, search, category filters, and the reviewed cache/log catalog.
 - **Recovery** — manage the Trash with put-back, copy restore, permanent delete of selected items, or explicit empty Trash; also open Time Machine and inspect local snapshots. The Trash is no longer a read-only cleanup-catalog reference; it has its own management actions.
 - **Disks** — read-only volume and physical-disk information, SMART health, media-error counters, and a read-only file-system check. Partitioning, repair, and First Aid are performed in Disk Utility.
 
-**Novice** is the conservative default. It hides the full-disk scan, Docker analysis, the Pro tools menu, volume checks, snapshot details, and deep-recovery notes. **Pro** shows those advanced tools — including Docker analysis, System Data/app-leftover analysis, dynamic wallpaper analysis, and the Pro tools menu — while keeping the same warnings and separate confirmations. You can switch at any time in the sidebar; the choice is remembered.
+**Novice** is the conservative default. It hides the full-disk scan, Docker analysis, the Pro tools menu, volume checks, snapshot details, and deep-recovery notes. Cleanup still uses the guided flow by default. **Pro** shows those advanced tools — including Docker analysis, System Data/app-leftover analysis, dynamic wallpaper analysis, and the Pro tools menu — while keeping the same warnings and separate confirmations. Pro users also default to guided cleanup and can switch to the advanced list. You can switch at any time in the sidebar; the choice is remembered.
 
 ## How to use
 
-1. Open **MingDisk** (shown as **明盘** in Chinese) and wait for the scan to finish. Results are grouped into categories and every card carries an explanation.
-2. Select items, or use **Select all safe items**.
-   - **Safe to clean**: regenerable caches. The bulk selection only chooses these.
-   - **Needs review**: cleanup has a real cost, such as re-downloading Playwright browsers. These items must be selected individually.
-   - **Reference only**: user files, backups, or system paths. There is no checkbox; the card explains why.
-3. Choose **Clean selected** and pick a cleanup method in the confirmation sheet:
+1. Open **MingDisk** (shown as **明盘** in Chinese) and wait for the scan to finish. Cleanup opens in **Guided** mode by default. The overview shows safe, needs-review, and reference-only totals and starts the five-step flow.
+2. **Step 2 — safe to clean**: these items are selected by default; uncheck any you want to skip. **Steps 3 and 4** show needs-confirmation and reference-only items. Only items you explicitly check in the needs-confirmation step can be cleaned; reference-only cards have no checkbox and explain why.
+3. **Step 5 — final confirmation** lists the selected items. Choose **Clean selected**, then pick a cleanup method in the separate confirmation sheet:
    - **Move to Trash**: recoverable. Space is freed only after the Trash is emptied.
    - **Delete permanently**: frees space immediately, cannot be undone, and needs an additional confirmation.
    Before the action button is enabled, you must also confirm that you reviewed the items, accept the Disclaimer, and take responsibility for the cleanup. The link in the confirmation sheet opens the full text.
-4. The app rescans automatically after cleanup and reports the result.
+4. The flow reports the result and the app rescans automatically. Classic list controls (search, categories, summary-card filters, bulk selection) remain available through **Cleanup method → Advanced list** in the sidebar. Guided and advanced mode share the same selection, scan results, and final confirmation; neither cleans automatically.
 
 To use **Recovery**, switch to it in the sidebar. The Trash section now supports selection, **Put Back** to the original location recorded by Finder in `.DS_Store`, **Restore to…** (checks the files, copies to a folder you choose, and leaves the original in the Trash), **Delete permanently** for selected items, and **Empty Trash**. Permanent delete and emptying the Trash are irreversible and require a separate confirmation checkbox. Finder's own Put Back remains available. **Time Machine & snapshots** opens Time Machine; Pro also lists local snapshots. Files already removed from the Trash are a different case: stop writing to the disk and use Time Machine or a dedicated recovery tool from a separate disk. PhotoRec is not bundled.
 

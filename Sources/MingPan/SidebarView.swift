@@ -13,9 +13,16 @@ struct SidebarView: View {
             DiskUsageCard(usage: model.diskUsage)
             modeSwitcher
             userLevelSwitcher
+            if model.mode == .clean {
+                cleanupStyleSwitcher
+            }
 
             if model.mode == .clean {
-                browseSection
+                if model.usesGuidedCleanup {
+                    guidedInfoSection
+                } else {
+                    browseSection
+                }
             } else {
                 modeInfoSection
             }
@@ -106,6 +113,83 @@ struct SidebarView: View {
             )
         }
         .padding(.horizontal, 2)
+    }
+
+    private var cleanupStyleSwitcher: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(L10n.string("清理方式"))
+                .font(.system(size: 10.5, weight: .semibold))
+                .foregroundStyle(.secondary)
+            HStack(spacing: 3) {
+                cleanupStyleButton(
+                    title: L10n.string("引导式"),
+                    symbol: "list.number",
+                    selected: model.usesGuidedCleanup,
+                    action: { model.switchCleanupMode(guided: true) }
+                )
+                cleanupStyleButton(
+                    title: L10n.string("高级列表"),
+                    symbol: "list.bullet",
+                    selected: !model.usesGuidedCleanup,
+                    action: { model.switchCleanupMode(guided: false) }
+                )
+            }
+            .padding(3)
+            .background(
+                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    .fill(Color.primary.opacity(0.045))
+            )
+        }
+    }
+
+    private func cleanupStyleButton(
+        title: String,
+        symbol: String,
+        selected: Bool,
+        action: @escaping () -> Void
+    ) -> some View {
+        Button(action: action) {
+            HStack(spacing: 4) {
+                Image(systemName: symbol)
+                    .font(.system(size: 10, weight: .semibold))
+                Text(title)
+                    .font(.system(size: 10.5, weight: selected ? .semibold : .regular))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 6)
+            .foregroundStyle(selected ? Theme.brand : .secondary)
+            .background(
+                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    .fill(selected ? Theme.brand.opacity(0.14) : Color.clear)
+            )
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .help(title)
+    }
+
+    private var guidedInfoSection: some View {
+        VStack(alignment: .leading, spacing: 7) {
+            Label(L10n.string("逐步确认"), systemImage: "list.number")
+                .font(.system(size: 11.5, weight: .semibold))
+                .foregroundStyle(Theme.brand)
+            Text(L10n.string("先看扫描结果，再分别确认可安全项、需确认项和仅供了解项；最后还会进入一次清理确认。"))
+                .font(.system(size: 10.5))
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            Text(L10n.string("引导模式不会自动清理，任何文件在最终确认前都不会被移动。"))
+                .font(.system(size: 10))
+                .foregroundStyle(.tertiary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(11)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .fill(Theme.brand.opacity(0.055))
+        )
     }
 
     private var browseSection: some View {

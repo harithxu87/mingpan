@@ -41,10 +41,14 @@
 "…以及另外 %d 个残留" = "…and %d more leftovers";
 "…以及另外 %d 个视频" = "…and %d more videos";
 "…以及另外 %d 项" = "…and %d more items";
+"一步一步确认，再做一次清理" = "Confirm step by step, then clean";
+"上一步" = "Back";
+"下一步" = "Next";
 "不会永久删除，可从废纸篓恢复" = "Not permanently deleted; can be recovered from the Trash";
 "不会清空废纸篓，原文件仍然保留。" = "The Trash is not emptied; the original stays in place.";
 "不会自动清理、不会定时清理、不会清理废纸篓；恢复只复制，磁盘检查只读。" = "No automatic or scheduled cleanup, and MingDisk never empties the Trash. Recovery only copies, and disk checks are read-only.";
 "不会自动清空废纸篓；放回、复制、永久删除和清空都需要你明确确认；磁盘检查只读。" = "The Trash is never emptied automatically; put back, copy, permanent delete, and empty all require explicit confirmation. Disk checks are read-only.";
+"不会被自动清理；每一步都需要你确认。" = "Nothing is cleaned automatically; every step needs your confirmation.";
 "不会进入废纸篓，无法恢复" = "Does not go to the Trash and cannot be recovered";
 "不可读目录会被跳过；可能需要完全磁盘访问权限。" = "Unreadable folders are skipped; Full Disk Access may be required.";
 "不可读目录可能仍有内容。可以再扫描一次，或检查完全磁盘访问权限。" = "Unreadable folders may still contain files. Scan again or check Full Disk Access.";
@@ -64,6 +68,7 @@
 "会测量用户资源库和部分系统目录，可能需要几十秒。" = "This measures user Library folders and some system folders; it may take a few seconds.";
 "会重新启用 idleassetsd 下载服务，macOS 可能再次下载新的动态航拍素材。" = "This re-enables the idleassetsd download service; macOS may download new aerial assets again.";
 "作用" = "What it is";
+"你不需要一次看完所有路径。接下来会分别确认可安全清理、需确认和仅供了解的项目，最后还会进入一次独立的清理确认。" = "You do not need to review every path at once. You will confirm safe items, needs-review items, and reference items separately, then go through a separate final cleanup confirmation.";
 "你对清理负责" = "Your responsibility for cleanup";
 "你的备份与个人文件，只展示，不提供清理。" = "Your backups and personal files—shown only, never cleaned.";
 "使用「需确认」的路径可能带来重新下载、首次加载变慢或旧归档丢失等影响，卡片里都写了。" = "Items that need review can mean re-downloads, slower first loads, or lost archives. Each card explains the trade-offs.";
@@ -85,6 +90,7 @@
 "健康概览" = "Health overview";
 "先停止写入" = "Stop writing first";
 "先停止写入磁盘，再从废纸篓、时间机器和快照里找回。" = "Stop writing to the disk, then recover from the Trash, Time Machine, and snapshots.";
+"先看扫描结果，再分别确认可安全项、需确认项和仅供了解项；最后还会进入一次清理确认。" = "Review the scan, then confirm safe items, needs-review items, and reference items separately; a final cleanup confirmation still follows.";
 "先移除使用这个镜像的容器，再移除此镜像" = "Remove the containers using this image before removing it";
 "免责声明" = "Disclaimer";
 "全盘只读扫描，找出最大文件；移入废纸篓前会再次确认" = "Read-only full-disk scan for the largest files; moving to Trash needs another confirmation";
@@ -106,6 +112,7 @@
 "分析已卸载应用残留，按可安全清理和需确认勾选后移到废纸篓；System Data 大项链接到对应清理入口。" = "Analyze uninstalled-app leftovers, select them under safe-to-clean or needs-confirmation, and move them to the Trash; large System Data items link to their cleanup tools.";
 "分析结果可能与系统分类不完全对齐；以系统和 Finder 为准。" = "These estimates may not align exactly with the system categories; use System Settings and Finder as the reference.";
 "切换到专业模式可查看全部系统卷、设备标识和卷检查。" = "Switch to Pro mode to see all system volumes, device IDs, and volume checks.";
+"切换到高级列表" = "Switch to advanced list";
 "切换语言" = "Switch language";
 "切换语言会重新启动应用。正在进行的扫描、恢复或清理会中断，请等待操作完成后再切换。" = "Changing the language restarts the app. Active scans, recovery, or cleanup will be interrupted; wait for them to finish before switching.";
 "刷新" = "Refresh";
@@ -127,6 +134,7 @@
 "参考" = "Reference";
 "取消" = "Cancel";
 "取消全选" = "Clear selection";
+"取消全部安全项" = "Deselect all safe items";
 "取消安全项" = "Deselect safe items";
 "取消扫描" = "Cancel scan";
 "取消检查" = "Cancel check";
@@ -150,6 +158,7 @@
 "可回收 %@" = "Reclaimable %@";
 "可安全清理" = "Safe to clean";
 "可安全清理 = 未安装应用的缓存、窗口状态、HTTP/WebKit 数据，可重新生成；需确认 = 容器、共享容器、应用支持、偏好设置、应用脚本，可能含离线视频、文档或账号数据。" = "Safe to clean = caches, saved state, HTTP/WebKit data from uninstalled apps, which can be regenerated; needs confirmation = containers, shared containers, app support, preferences, and app scripts, which may contain offline videos, documents, or account data.";
+"可安全项默认选中" = "Safe items selected by default";
 "可恢复 · 清倒废纸篓后释放空间" = "Recoverable · frees space after Trash is emptied";
 "可用 %@" = "Free %@";
 "可用容量按 Finder 和系统设置的口径计算，包含可清除空间。" = "Available capacity uses the same Finder/System Settings definition and includes purgeable space.";
@@ -181,7 +190,9 @@
 "安全 %d · 需确认 %d" = "Safe: %d · Needs review: %d";
 "安全 %d 项 · 需确认 %d 项；下一步会再次确认。" = "Safe: %d · Needs review: %d. You'll confirm again next.";
 "安全说明" = "Safety";
+"安全项" = "Safe items";
 "完全在本机完成" = "Everything stays on this Mac";
+"完成" = "Done";
 "官网" = "Website";
 "实际占用" = "On disk";
 "容器" = "Containers";
@@ -250,7 +261,11 @@
 "建议" = "Better option";
 "开发工具数据" = "Developer tool data";
 "开发者" = "Developer";
+"开始引导清理" = "Start guided cleanup";
 "开始扫描" = "Start scan";
+"引导式" = "Guided";
+"引导模式不会自动清理，任何文件在最终确认前都不会被移动。" = "Guided mode never cleans automatically; no file is moved before the final confirmation.";
+"引导清理" = "Guided cleanup";
 "当前" = "Current";
 "当前只显示「%@」的项目。再次点击上方卡片可取消筛选。" = "Showing only “%@”. Click the card above again to clear the filter.";
 "当前壁纸" = "Current wallpaper";
@@ -301,6 +316,7 @@
 "把卸载残留移到废纸篓" = "Move uninstall leftovers to Trash";
 "把磁盘连接到另一台 Mac，从独立磁盘运行恢复工具。" = "Connect the disk to another Mac and run a recovery tool from a separate disk.";
 "把选中的项目移回 .DS_Store 记录的原始位置；同名项目不会被覆盖。" = "Move selected items back to the original locations recorded in .DS_Store; existing items are never overwritten.";
+"按步骤确认可清理内容，最后再选择移入废纸篓或永久删除。" = "Confirm cleanup candidates step by step, then choose Trash or permanent deletion.";
 "接受与适用" = "Acceptance and application";
 "推荐保留当前壁纸，其余已下载素材可移除。当前壁纸不会被删除；你仍可手动勾选要保留的视频。" = "We recommend keeping the current wallpaper and treating other downloaded assets as removable. The current wallpaper cannot be deleted; you can still choose which videos to keep.";
 "推荐先处理可安全项" = "Recommended: handle safe items first";
@@ -342,6 +358,7 @@
 "显示全部候选" = "Show all candidates";
 "显示技术信息、全盘大文件扫描、卷检查和深度恢复说明。" = "Shows technical details, full-disk file scanning, volume checks, and deep-recovery notes.";
 "最后更新：2026-12-16" = "Last updated: 2026-12-16";
+"最终确认" = "Final confirmation";
 "最近完成：%@" = "Latest: %@";
 "有 %d 项未移动：%@" = "%d items were not moved: %@";
 "有 %d 项没有移动成功；请检查权限或文件是否仍在原位置。" = "%d item(s) could not be moved. Check permissions or whether the file is still present.";
@@ -362,6 +379,8 @@
 "本地快照保存自动保存的旧版本；系统更新快照不一定包含旧用户文件。" = "Local snapshots keep automatically saved older versions; system-update snapshots may not contain old user files.";
 "本机未检测到 PhotoRec" = "PhotoRec not found on this Mac";
 "本机磁盘" = "This Mac's disk";
+"本次清理已完成" = "This cleanup is complete";
+"本次选择" = "This selection";
 "本软件按“现状”和“现有”提供，不附带任何明示或默示的保证，包括适销性、特定用途适用性、所有权和不侵权保证。开发者不保证应用没有错误、不中断、安全、准确或适合你的需求，也不保证恢复能够成功，或磁盘检查能发现所有问题。部分司法辖区不允许排除某些保证，因此本节部分内容可能不适用于你。" = "The software is provided “as is” and “as available”, without warranties of any kind, express or implied, including merchantability, fitness for a particular purpose, title, and non-infringement. The developer does not warrant that the app will be error-free, uninterrupted, secure, accurate, or suitable for your needs, or that recovery will succeed or disk checks will find every problem. Some jurisdictions do not allow certain warranty disclaimers, so parts of this section may not apply to you.";
 "机械" = "HDD";
 "构建缓存" = "Build cache";
@@ -372,6 +391,7 @@
 "查看总览" = "View Overview";
 "查看清理边界与安全设计" = "Review cleanup boundaries and safety";
 "标记为「需确认」：不会被一键选中，清理前需要再次确认。" = "Marked “Needs review”: not selected by “Select all safe items”, and confirmed again before cleanup.";
+"核对本次要处理的清单。点击“清理选中项”后，还会弹出一次完整的清理确认页，选择移入废纸篓或永久删除。" = "Review this cleanup list. After “Clean selected”, a complete cleanup confirmation sheet still opens to choose Trash or permanent deletion.";
 "检查" = "Check";
 "检查 %@" = "Check %@";
 "检查命令以状态 0 结束。系统输出见上方。" = "The check command exited with status 0. The system output is shown above.";
@@ -379,6 +399,7 @@
 "检查所选路径，然后选择移入废纸篓或永久删除" = "Review the selected paths, then choose Trash or permanent deletion";
 "检测到 PhotoRec：%@" = "PhotoRec found: %@";
 "检测到当前壁纸开启了动态航拍连续轮播。系统可能轮换到其他视频；移除后只会保留你选择的内容，但也可能触发重新下载。" = "The current wallpaper is using aerial videos with continuous shuffle. macOS may rotate to other videos; after removal only your chosen assets remain, but it may download others again.";
+"概览" = "Overview";
 "模式" = "Mode";
 "正在使用" = "In use";
 "正在分析 System Data 和已安装应用…" = "Analyzing System Data and installed apps…";
@@ -407,10 +428,13 @@
 "永久删除选中的项目" = "Permanently delete selected items";
 "沙盒应用的数据；聊天记录、文档和缓存可能混在一起。" = "Sandboxed app data; chats, documents, and caches may be mixed together.";
 "没有 Docker 容器。" = "No Docker containers.";
+"没有仅供了解的项目。" = "There are no reference-only items.";
 "没有匹配的路径" = "No matching paths";
 "没有发现可展示的路径" = "No paths to show";
 "没有发现明显未匹配的卸载残留。" = "No clear unmatched leftovers were found.";
 "没有发现本地快照。" = "No local snapshots found.";
+"没有可安全清理的项目。" = "There are no safe-to-clean items.";
+"没有可展示的清理结果。" = "No cleanup result to show.";
 "没有可显示的动态壁纸素材。" = "No dynamic wallpaper assets to show.";
 "没有可显示的卷" = "No volumes to show";
 "没有找到与「%@」匹配的路径。" = "No paths match “%@”.";
@@ -420,6 +444,8 @@
 "没有读取到物理磁盘信息。" = "No physical disk information was read.";
 "没有路径匹配「%@」。可以试试搜索“缓存”“日志”“Xcode”或“备份”。" = "No paths match “%@”. Try “cache”, “logs”, “Xcode”, or “backup”.";
 "没有路径符合「%@」筛选。可以清除筛选后再试。" = "No paths match the “%@” filter. Clear the filter and try again.";
+"没有选中任何项目。返回上一步勾选，或取消本次引导。" = "Nothing is selected. Go back and select items, or cancel this guided run.";
+"没有需要额外确认的项目。" = "There are no items that need extra confirmation.";
 "浏览" = "Browse";
 "清倒废纸篓后无法恢复；请确认你有权删除这些文件并已备份重要数据。" = "Emptying the Trash makes recovery impossible; confirm you have the right to delete these files and have backups of important data.";
 "清理" = "Cleanup";
@@ -450,7 +476,9 @@
 "目录：%@" = "Folder: %@";
 "看得懂的磁盘工具" = "Disk tools you can understand";
 "知道了" = "Got it";
+"确认" = "Confirm";
 "确认清理" = "Confirm cleanup";
+"确认页已经完成清理操作。下面是处理结果；你可以返回概览，或重新扫描后开始下一次清理。" = "The confirmation sheet completed the cleanup. Below is the result; return to the overview or rescan for another cleanup.";
 "磁盘" = "Disks";
 "磁盘工具" = "Disk Utility";
 "磁盘已用 %@" = "Disk used %@";
@@ -478,6 +506,7 @@
 "立即停止使用这块磁盘，避免继续写入。" = "Stop using this disk now to avoid further writes.";
 "立即释放 · 无法恢复" = "Frees space immediately · cannot be undone";
 "符号链接不会被清理。" = "Symbolic links are not cleaned.";
+"第 %d 步 / 共 5 步" = "Step %d of 5";
 "管理员操作失败。" = "Administrator action failed.";
 "管理员操作已取消。" = "Administrator action was canceled.";
 "管理废纸篓、放回或复制文件，也可以查看 Time Machine 和本地快照。" = "Manage the Trash, put back or copy files, and view Time Machine and local snapshots.";
@@ -531,6 +560,9 @@
 "这些文件不在内置路径词典中。删除应用组件、系统数据或个人文件可能让软件或系统无法正常工作。" = "These files are outside the built-in catalog. Deleting app components, system data, or personal files may break apps or macOS.";
 "这些文件不在内置路径词典中。移入废纸篓前必须再次确认，明盘不会永久删除它们。" = "These files are outside the built-in catalog. Moving them to the Trash needs another confirmation; MingDisk does not permanently delete them.";
 "这些文件位于系统动态壁纸目录，不会进入废纸篓。当前正在使用的壁纸不在移除范围内。如果自动下载未禁用，系统可能重新下载。" = "These files are in the system dynamic wallpaper directory and will not go to Trash. The current wallpaper is excluded. If auto-download is enabled, macOS may download them again.";
+"这些路径只提供说明，不会进入本次清理。读完可以进入最终确认。" = "These paths are explanation-only and will not be cleaned. Continue to the final confirmation when ready.";
+"这些项目不会被自动选中。只有你明确勾选的内容才会进入最终确认。" = "These items are not selected automatically. Only items you explicitly check enter the final confirmation.";
+"这些项目通常可以重新生成。已默认选中可安全项，你可以逐项取消，再进入下一步。" = "These items can usually be regenerated. Safe items are selected by default; uncheck any you want to skip before continuing.";
 "这份资料来自内置应用信息，并用本机已安装应用的元数据补充版本；应用更新后可能变化。" = "This profile combines built-in app information with metadata from apps installed on this Mac; it may change as apps update.";
 "这份资料来自内置应用信息；这台 Mac 上没有检测到匹配的已安装应用。" = "This profile comes from MingDisk's built-in app catalog; no matching installed app was found on this Mac.";
 "这份资料来自本机已安装应用的元数据，明盘还没有为它收录经过审核的应用简介；应用更新后可能变化。" = "This profile comes from metadata in installed apps; MingDisk has not reviewed a description for this app yet. It may change as apps update.";
@@ -548,6 +580,7 @@
 "选择“%@”的恢复位置" = "Choose a restore location for “%@”";
 "选择具体项目" = "Select individual items";
 "选择清理此路径" = "Clean this path";
+"逐步确认" = "Step-by-step confirmation";
 "通电时间" = "Power-on time";
 "通过本机 Docker 命令行读取，不会修改任何镜像或容器。" = "Read through the local Docker CLI; no image or container is changed.";
 "逻辑大小" = "Logical size";
@@ -563,15 +596,18 @@
 "重启并切换" = "Restart and switch";
 "重新分析" = "Analyze again";
 "重新扫描" = "Rescan";
+"重新扫描并再清理" = "Rescan and clean again";
 "重新扫描所有已收录路径（⌘R）" = "Rescan every catalog path (⌘R)";
 "重新检测" = "Check again";
 "重新读取" = "Refresh";
 "镜像" = "Images";
 "需确认" = "Needs review";
+"需确认项默认不选" = "Needs-review items unselected by default";
 "需要移除时由 Docker 执行，并再次确认。" = "Removals are performed by Docker and require another confirmation.";
 "需要管理员权限" = "Administrator privileges required";
 "需要管理员权限。禁用后现有视频仍可播放，但系统设置中无法下载新的动态航拍素材；macOS 更新可能重新启用该服务。" = "Administrator privileges are required. Existing videos still play, but new aerial assets cannot be downloaded from System Settings; macOS updates may re-enable the service.";
 "预览航拍素材，选择保留或移除；移除视频和禁用自动下载需要管理员权限。" = "Preview aerial assets and choose what to keep or remove; removing videos and disabling auto-download require administrator privileges.";
+"高级列表" = "Advanced list";
 "默认只显示含应用容器、共享容器或应用脚本的候选；其他缓存、配置和状态文件可能更小或更容易误判。" = "By default, only candidates with app containers, shared containers, or app scripts are shown; other cache, preference, and state leftovers may be smaller or more likely to be misclassified.";
 "默认只清理白名单路径" = "Only catalog paths are cleaned by default";
 "默认只清理白名单路径，每一项都写清楚原因。" = "Only reviewed paths are cleaned by default; every item explains why.";
