@@ -47,6 +47,7 @@ enum SidebarFilter: Hashable {
 enum ActiveSheet: String, Identifiable {
     case cleanup
     case safety
+    case disclaimer
 
     var id: String { rawValue }
 }

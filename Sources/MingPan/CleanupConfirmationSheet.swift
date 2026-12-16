@@ -9,6 +9,8 @@ struct CleanupConfirmationSheet: View {
     @State private var mode: CleanupDisposition = .trash
     @State private var acknowledgedCaution = false
     @State private var acknowledgedPermanent = false
+    @State private var acknowledgedResponsibility = false
+    @State private var showsDisclaimer = false
 
     private var cautionItems: [CleanupItem] {
         items.filter { $0.risk == .caution }
@@ -30,6 +32,7 @@ struct CleanupConfirmationSheet: View {
         guard !items.isEmpty else { return false }
         if !cautionItems.isEmpty && !acknowledgedCaution { return false }
         if mode == .deletePermanently && !acknowledgedPermanent { return false }
+        if !acknowledgedResponsibility { return false }
         return true
     }
 
@@ -47,12 +50,17 @@ struct CleanupConfirmationSheet: View {
                 permanentSection
             }
 
+            responsibilitySection
+
             Hairline()
             footer
         }
         .padding(24)
         .frame(width: 650)
         .background(Theme.canvas)
+        .sheet(isPresented: $showsDisclaimer) {
+            DisclaimerSheet()
+        }
         .onChange(of: mode) { _, newMode in
             if newMode == .trash {
                 acknowledgedPermanent = false
@@ -195,6 +203,27 @@ struct CleanupConfirmationSheet: View {
                     .font(.system(size: 12, weight: .medium))
             }
             .toggleStyle(.checkbox)
+        }
+    }
+
+    private var responsibilitySection: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Toggle(isOn: $acknowledgedResponsibility) {
+                Text(L10n.string("我已核对以上路径，接受免责声明，并对本次清理负责。"))
+                    .font(.system(size: 12, weight: .medium))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .toggleStyle(.checkbox)
+
+            Button {
+                showsDisclaimer = true
+            } label: {
+                Text(L10n.string("查看完整免责声明"))
+                    .font(.system(size: 10.5, weight: .semibold))
+                    .foregroundStyle(Theme.brand)
+            }
+            .buttonStyle(.plain)
+            .help(L10n.string("查看免责声明"))
         }
     }
 

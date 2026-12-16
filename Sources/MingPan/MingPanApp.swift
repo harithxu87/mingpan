@@ -30,6 +30,10 @@ struct MingPanApp: App {
                 Button("安全说明") {
                     model.activeSheet = .safety
                 }
+
+                Button("免责声明") {
+                    model.activeSheet = .disclaimer
+                }
             }
         }
     }

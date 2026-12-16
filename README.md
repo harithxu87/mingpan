@@ -18,6 +18,7 @@ MingDisk is a macOS disk cleaner that refuses to treat "large" as "safe to delet
 - A reviewed path catalog covering caches, logs, developer tools, backups, and system paths.
 - Each path explains its purpose, why it can be deleted, its impact, and practical advice. Read-only paths explain why they should not be deleted.
 - **Move to Trash** by default; permanent deletion requires an extra confirmation checkbox.
+- **Explicit responsibility acknowledgement** before every cleanup: you must confirm that you reviewed the items, accept the Disclaimer, and take responsibility for the cleanup. The primary button stays disabled until it is checked.
 - Safe items can be selected with one click; items marked **Needs review** must be selected individually.
 - Search, category filters, disk usage summary, permission guidance, and post-cleanup feedback.
 - A read-only command-line companion, `mingpan-cli`, which never deletes files.
@@ -33,6 +34,7 @@ MingDisk is a macOS disk cleaner that refuses to treat "large" as "safe to delet
 3. Choose **Clean selected** and pick a cleanup method in the confirmation sheet:
    - **Move to Trash**: recoverable. Space is freed only after the Trash is emptied.
    - **Delete permanently**: frees space immediately, cannot be undone, and needs an additional confirmation.
+   Before the action button is enabled, you must also confirm that you reviewed the items, accept the Disclaimer, and take responsibility for the cleanup. The link in the confirmation sheet opens the full text.
 4. The app rescans automatically after cleanup and reports the result.
 
 ### Where does the space go?
@@ -57,6 +59,7 @@ The app is ad-hoc signed. Rebuilding, moving, or replacing it can make macOS ask
 
 - **Only reviewed catalog paths can be cleaned.** Neither the app nor the CLI accepts arbitrary paths.
 - **Trash by default.** Permanent deletion needs an additional confirmation.
+- **User responsibility is enforced in the UI.** Every cleanup, including Move to Trash, requires the explicit responsibility acknowledgement described above.
 - **Needs-review items are never included in bulk selection.**
 - **Second validation before deletion.** `PathGuard` checks that the rule is cleanable, the target is still inside the allowed path, and an expanded child is a direct child of its rule root.
 - **Symbolic links are not followed.** Scans skip links, and deleting a folder never follows links to files outside it.
@@ -160,6 +163,7 @@ Tests/MingPanCoreTests/     35 Swift Testing tests
 Resources/                  Info.plist, icons, en.lproj, zh-Hans.lproj
 scripts/                    build, install, icon generation
 docs/design.md              design and safety decisions
+DISCLAIMER.md               user responsibility and liability disclaimer (English + Chinese)
 ```
 
 The repository, bundle identifier, and executable target retain the original `mingpan` / `MingPan` naming for compatibility. The user-facing English product name is MingDisk and the Chinese name is 明盘.
@@ -179,6 +183,12 @@ The repository, bundle identifier, and executable target retain the original `mi
 - The app does not empty the Trash; that final decision stays with you.
 - The project is built and verified on Apple Silicon; Intel Macs need their own build.
 - The local build is ad-hoc signed, not notarized. When sending a built app to another Mac, the first launch may require allowing it in **System Settings → Privacy & Security**, or right-clicking and choosing Open.
+
+## Disclaimer and responsibility
+
+MingDisk only acts after you review the selected paths and confirm the cleanup. You are responsible for the cleanup you confirm, for verifying the paths, and for keeping backups. The software is provided "as is", without warranties. To the maximum extent permitted by applicable law, the developer is not liable for data loss or other damages; liability that cannot be excluded by law is preserved. This is not legal advice. Read the full English and Chinese text in [DISCLAIMER.md](DISCLAIMER.md).
+
+By using MingDisk, you acknowledge and accept the disclaimer and the MIT license.
 
 ## License
 

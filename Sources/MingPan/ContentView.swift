@@ -33,6 +33,8 @@ struct ContentView: View {
                 }
             case .safety:
                 SafetySheet()
+            case .disclaimer:
+                DisclaimerSheet()
             }
         }
         .alert(

@@ -77,6 +77,16 @@ struct SidebarView: View {
                 }
                 .buttonStyle(.plain)
                 .help("查看清理边界与安全设计")
+
+                Button {
+                    model.activeSheet = .disclaimer
+                } label: {
+                    Label(L10n.string("免责声明"), systemImage: "doc.text")
+                        .font(.system(size: 11.5, weight: .medium))
+                        .foregroundStyle(Theme.brand)
+                }
+                .buttonStyle(.plain)
+                .help(L10n.string("查看免责声明"))
             }
             .padding(.horizontal, 8)
         }
