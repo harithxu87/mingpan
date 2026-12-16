@@ -23,7 +23,7 @@ MingDisk is a local macOS disk toolkit that refuses to treat "large" as "safe to
 - **Explicit responsibility acknowledgement** before every cleanup: you must confirm that you reviewed the items, accept the Disclaimer, and take responsibility for the cleanup. The primary button stays disabled until it is checked.
 - **Pro full-disk largest-files scan**: read-only, clearly warned, and requires a separate acknowledgement before results are shown. Moving any result to the Trash requires a second warning and checkbox; results are never permanently deleted.
 - **Pro dynamic wallpaper & screen saver analysis**: previews downloaded Apple aerial assets, shows the current wallpaper and shuffle state, recommends keeping the current asset, lets you choose what to keep, and can remove unkept videos or disable the idleassetsd auto-download service with administrator privileges.
-- **Pro System Data & app-leftover analysis**: read-only view of known System Data contributors and candidate leftovers from uninstalled apps, matched against installed app bundle identifiers. Nothing is deleted from this view; candidates must be verified in Finder.
+- **Pro System Data & app-leftover cleanup**: shows known System Data contributors, splits uninstalled-app leftovers into **safe to clean** and **needs confirmation**, and moves the selected leftovers to the Trash after confirmation. The known System Data sources link to the main cleanup, Docker analysis, or the dynamic wallpaper tool.
 - **Pro Docker analysis**: inspect the Docker.raw disk image size, Docker space usage, local images (tags, IDs, sizes, age, and referencing containers), and containers (state, image, size). Image and container removal runs through Docker only after an item-specific warning and checkbox; images still used by containers must be freed first. Docker.raw itself is never deleted.
 - **Recovery mode**: browse the Trash and restore a copy to a folder you choose, open Time Machine, and inspect local snapshots in Pro mode.
 - **Disks mode**: volume and physical-disk details, capacity, SMART/media-error counters, read-only `diskutil verifyVolume` checks in Pro mode, and a shortcut to Disk Utility for partitioning, repair, and First Aid.
@@ -66,9 +66,11 @@ In **Pro** mode, **Largest files** opens a read-only scan of the startup disk's 
 
 ### Advanced: System Data and app leftovers
 
-The **Pro tools** menu opens **System Data & app leftovers**. The system’s “System Data” category is not one folder, so this view decomposes known large contributors: user Library caches, Application Support, Containers, Group Containers, Logs, Developer data, `/Library/Application Support/com.apple.idleassetsd` (dynamic wallpaper/screen-saver assets), system caches/logs, and Docker.raw. It also compares bundle-ID-shaped entries in user Library locations with installed apps to surface possible leftovers. The default view emphasizes containers, shared containers, and app scripts; an option shows all candidates, including smaller caches, preferences, and saved state.
+The **Pro tools** menu opens **System Data & app leftovers**. The system’s “System Data” category is not one folder, so this view decomposes known large contributors: user Library caches, Application Support, Containers, Group Containers, Logs, Developer data, `/Library/Application Support/com.apple.idleassetsd` (dynamic wallpaper/screen-saver assets), system caches/logs, and Docker.raw. It also compares bundle-ID-shaped entries in user Library locations with installed apps to surface possible leftovers.
 
-This is diagnostic and read-only. A candidate only means no installed app bundle ID matched; helpers, plug-ins, CLI tools, and shared components can be false positives. The view does not delete anything and does not claim to reproduce macOS Storage categories exactly.
+Leftover candidates are split into **safe to clean** (caches, saved state, HTTP/WebKit data, selected by default) and **needs confirmation** (containers, shared containers, app support, preferences, app scripts; unselected by default). The selected leftovers are moved to the **Trash** after a summary and understanding checkbox; this flow never offers permanent delete. Removing a container may remove offline videos, documents, or account data, so the confirmation form states that risk. The large System Data sources stay read-only and link to the main cleanup page for caches/logs, Docker analysis for Docker.raw, and the dynamic wallpaper tool for `idleassetsd`.
+
+Candidate detection is heuristic. A candidate only means no installed app bundle ID matched; helpers, plug-ins, CLI tools, and shared components can be false positives. The flow re-checks the user Library roots, symlinks, and current installed bundle IDs before moving anything, and does not claim to reproduce macOS Storage categories exactly.
 
 ### Advanced: Dynamic wallpapers and screen savers
 
@@ -104,7 +106,7 @@ The app is ad-hoc signed. Rebuilding, moving, or replacing it can make macOS ask
 
 ## Safety model
 
-- **Routine cleanup uses reviewed catalog paths.** Neither the app nor the CLI accepts arbitrary paths for routine cleanup. The Pro full-disk largest-files flow is a separate advanced path, is read-only until a second confirmation, and can only move selected files to the Trash.
+- **Routine cleanup uses reviewed catalog paths.** Neither the app nor the CLI accepts arbitrary paths for routine cleanup. The Pro full-disk largest-files flow and the System Data leftover flow are separate advanced paths; both require extra confirmation and can only move selected files to the Trash. The System Data flow revalidates that every target is a direct child of a known user Library root and rejects symlinks and currently installed apps.
 - **Trash by default.** Permanent deletion needs an additional confirmation.
 - **User responsibility is enforced in the UI.** Every cleanup, including Move to Trash, requires the explicit responsibility acknowledgement described above.
 - **Needs-review items are never included in bulk selection.**
@@ -178,7 +180,7 @@ The repository does not include prebuilt binaries. Requirements: macOS 14+, Swif
 git clone https://github.com/harithxu87/mingpan.git
 cd mingpan
 
-# Run 66 tests
+# Run 68 tests
 swift test
 
 # Check English/Chinese UI string coverage and format placeholders
@@ -214,7 +216,7 @@ REGENERATE_ICON=1 ./scripts/build_app.sh
 Sources/MingPanCore/        scanning, cleanup, path catalog, guards (no UI dependency)
 Sources/MingPan/            SwiftUI views, state, localization, confirmation flow
 Sources/MingPanCLI/         read-only scan CLI
-Tests/MingPanCoreTests/     66 Swift Testing tests
+Tests/MingPanCoreTests/     68 Swift Testing tests
 Resources/                  Info.plist, icons, en.lproj, zh-Hans.lproj
 scripts/                    build, install, icon generation
 docs/design.md              design and safety decisions
@@ -233,13 +235,13 @@ The repository, bundle identifier, and executable target retain the original `mi
 - App profiles resolve LarkShell, Cursor/Trae ShipIt caches, WorkBuddy BundleMigration, Qoder, Codex, JetBrains and other common names to the right developer. Versions are taken from installed app metadata; unknown cache folders are marked as unverified instead of inventing a publisher or version.
 - Largest-file scanner sorts by size, skips symlinks, honors excluded directories and cancellation, and never deletes. Recovery tests cover Trash scanning, copy restoration with conflict names, and invalid destinations. Disk tests read the real `diskutil` inventory and verify the read-only verify command shape.
 - Docker tests cover size parsing, sample Docker JSON output, image/container reference mapping, the CLI override, Docker.raw size reading, daemon-unavailable errors, and exact image/container removal command shapes.
-- System Data tests cover leftover aggregation by bundle ID, helper/system exclusion, candidate filters, and breakdown entries.
+- System Data tests cover leftover aggregation by bundle ID, helper/system exclusion, safe/confirm classification, user-Library-root and installed-app guards, and Trash moves.
 - Dynamic wallpaper tests cover localized names/categories, current/shuffle detection, preview and video mapping, allocated-size accounting, UUID-only removal paths, and admin command generation.
 
 ### Known limitations
 
 - Routine cleanup covers only the reviewed built-in catalog. The Pro full-disk scan is read-only, covers the startup disk's writable data volume only, and does not identify app leftovers or browser history.
-- System Data analysis is heuristic and measures known paths, not every byte of the macOS Storage category. It cannot prove a leftover is safe to delete and can produce false positives; it is read-only by design.
+- System Data analysis is heuristic and measures known paths, not every byte of the macOS Storage category. It cannot prove a leftover is safe to delete and can produce false positives. Leftover removal is Trash-only; the System Data breakdown itself remains read-only and links to dedicated cleanup tools.
 - Dynamic wallpaper removal only deletes selected video files, not entries, previews, or the SQLite database. macOS may re-download them; disabling `idleassetsd` requires administrator privileges and may affect downloading new aerial assets. A macOS update can re-enable the service.
 - Docker analysis requires Docker Desktop and a running Docker daemon. It reads Docker.raw from the standard path and can show the file size even when Docker is stopped; a custom disk-image location is detected only if it matches a known path. Volume and build-cache data is summarized but not removed. Docker controls internal reclamation, so Docker.raw may not shrink immediately.
 - Raw recovery of files already removed from the Trash is not implemented. Recovery mode restores from Trash, Time Machine, and local snapshots; PhotoRec/testdisk is not bundled and is only offered as guidance.

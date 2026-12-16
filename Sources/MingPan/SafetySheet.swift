@@ -46,7 +46,7 @@ struct SafetySheet: View {
                 SafetyPoint(
                     icon: "list.bullet.clipboard",
                     title: L10n.string("默认只清理白名单路径"),
-                    detail: L10n.string("常规清理目标来自内置路径词典，清理前再次校验边界。专业模式的全盘大文件是单独的高级流程，不在白名单内，移入废纸篓前需再次确认。")
+                    detail: L10n.string("常规清理目标来自内置路径词典，清理前再次校验边界。专业模式的全盘大文件和系统数据残留是单独的高级流程，不在白名单内；前者移入废纸篓前需再次确认，后者会重新校验用户资源库根目录和已安装应用，并只移入废纸篓。")
                 )
                 SafetyPoint(
                     icon: "trash",

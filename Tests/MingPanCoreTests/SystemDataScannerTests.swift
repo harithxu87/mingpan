@@ -64,6 +64,12 @@ struct SystemDataScannerTests {
         let deleted = try #require(report.leftovers.first { $0.bundleIdentifier == "com.deleted.app" })
         #expect(deleted.totalBytes == 4096)
         #expect(deleted.strongestKind == .cache)
+        #expect(deleted.recommendation == .safe)
+        #expect(youku.recommendation == .confirm)
+        #expect(report.safeLeftovers.contains { $0.bundleIdentifier == "com.deleted.app" })
+        #expect(report.confirmLeftovers.contains { $0.bundleIdentifier == "com.youku.mac" })
+        #expect(report.safeLeftoverBytes == 4096)
+        #expect(report.confirmLeftoverBytes == Int64(youkuFiles.count * 4096))
         #expect(report.installedAppCount == 2)
         #expect(report.entries.contains { $0.kind == .appCaches })
     }

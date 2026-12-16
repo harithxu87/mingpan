@@ -101,8 +101,10 @@ MingDisk（中文名：明盘）是一款免费、离线、无订阅的 macOS �
 1. 专业模式从「专业工具」菜单打开只读的 `SystemDataSheet`。
 2. `SystemDataScanner` 测量已知 System Data 来源（用户 Library 的 Caches、Application Support、Containers、Group Containers、Logs、Developer，以及系统 idleassetsd、系统缓存/日志、Docker.raw），并只展示，不删除。
 3. 卸载候选扫描把用户 Library 中形如 Bundle ID 的目录/文件（Containers、Group Containers、Application Scripts、Caches、Application Support、Preferences、Saved State、HTTPStorages、WebKit）与已安装应用 Bundle ID 及 helper 前缀对照；排除 Apple 系统项。
-4. 候选只是诊断线索：没有匹配到已安装应用的 Bundle ID 仍可能是 helper、插件、CLI 或共享组件。默认优先容器/脚本候选；全部候选可切换显示；页面只提供在访达中显示，不提供删除。
-5. `SystemDataScanner` 的条目不是 macOS Storage 分类的精确重建；系统分类还会包含系统快照、可清除空间等无法仅靠目录求和的内容。
+4. 候选按可重新生成程度分类：缓存、窗口状态、HTTP/WebKit 数据为“可安全清理”并默认勾选；容器、共享容器、应用支持、偏好设置、应用脚本为“需确认”并默认不勾选。两组的数量/大小可在页面摘要中查看和筛选。
+5. `SystemDataCleaner` 只接受用户资源库白名单根目录下的直接子项，拒绝符号链接、当前已安装应用和越界路径；通过 `FileManager.trashItem` 移入废纸篓，不提供永久删除。确认表单包含摘要、理解勾选和废纸篓说明。
+6. System Data 大项仍为只读参考，行内链接到主清理页（缓存/日志）、Docker 分析（Docker.raw）和动态壁纸专项（idleassetsd）。
+7. `SystemDataScanner` 的条目不是 macOS Storage 分类的精确重建；系统分类还会包含系统快照、可清除空间等无法仅靠目录求和的内容。
 
 ### Docker 数据流
 

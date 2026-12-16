@@ -41,6 +41,11 @@ public struct SystemDataEntry: Identifiable, Sendable, Equatable {
     }
 }
 
+public enum SystemDataRecommendation: String, Sendable {
+    case safe
+    case confirm
+}
+
 public enum AppLeftoverKind: String, Sendable, CaseIterable {
     case container
     case groupContainer
@@ -88,6 +93,7 @@ public struct AppLeftoverCandidate: Identifiable, Sendable, Equatable {
     public let paths: [AppLeftoverPath]
     public let totalBytes: Int64
     public let strongestKind: AppLeftoverKind
+    public let recommendation: SystemDataRecommendation
 
     public init(
         id: String,
@@ -95,7 +101,8 @@ public struct AppLeftoverCandidate: Identifiable, Sendable, Equatable {
         displayName: String,
         paths: [AppLeftoverPath],
         totalBytes: Int64,
-        strongestKind: AppLeftoverKind
+        strongestKind: AppLeftoverKind,
+        recommendation: SystemDataRecommendation
     ) {
         self.id = id
         self.bundleIdentifier = bundleIdentifier
@@ -103,6 +110,7 @@ public struct AppLeftoverCandidate: Identifiable, Sendable, Equatable {
         self.paths = paths
         self.totalBytes = totalBytes
         self.strongestKind = strongestKind
+        self.recommendation = recommendation
     }
 }
 
@@ -122,6 +130,22 @@ public struct SystemDataReport: Sendable, Equatable {
         self.leftovers = leftovers
         self.installedAppCount = installedAppCount
         self.scannedAt = scannedAt
+    }
+
+    public var safeLeftovers: [AppLeftoverCandidate] {
+        leftovers.filter { $0.recommendation == .safe }
+    }
+
+    public var confirmLeftovers: [AppLeftoverCandidate] {
+        leftovers.filter { $0.recommendation == .confirm }
+    }
+
+    public var safeLeftoverBytes: Int64 {
+        safeLeftovers.reduce(Int64(0)) { $0 + $1.totalBytes }
+    }
+
+    public var confirmLeftoverBytes: Int64 {
+        confirmLeftovers.reduce(Int64(0)) { $0 + $1.totalBytes }
     }
 }
 
@@ -269,13 +293,18 @@ public enum SystemDataScanner {
             let strongest = sortedPaths.first(where: { strongKinds.contains($0.kind) })?.kind
                 ?? sortedPaths.first?.kind
                 ?? .cache
+            let regenerableKinds: Set<AppLeftoverKind> = [.cache, .savedState, .httpStorage, .webKit]
+            let recommendation: SystemDataRecommendation = sortedPaths.allSatisfy {
+                regenerableKinds.contains($0.kind)
+            } ? .safe : .confirm
             return AppLeftoverCandidate(
                 id: bundleID,
                 bundleIdentifier: bundleID,
                 displayName: displayName(for: bundleID),
                 paths: sortedPaths,
                 totalBytes: total,
-                strongestKind: strongest
+                strongestKind: strongest,
+                recommendation: recommendation
             )
         }
         .sorted {
