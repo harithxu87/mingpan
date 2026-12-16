@@ -56,7 +56,7 @@ struct SafetySheet: View {
                 SafetyPoint(
                     icon: "eye",
                     title: L10n.string("只读路径不提供删除入口"),
-                    detail: L10n.string("邮件、信息、本地备份、Docker 镜像、模拟器设备等只展示并解释，不会被自动清理。")
+                    detail: L10n.string("邮件、信息、本地备份、Docker.raw、模拟器设备等只展示并解释，不会被自动清理。专业模式的 Docker 镜像分析可以移除 Docker 管理的镜像和容器，但必须逐个确认，且不会直接删除 Docker.raw。")
                 )
                 SafetyPoint(
                     icon: "link.badge.plus",

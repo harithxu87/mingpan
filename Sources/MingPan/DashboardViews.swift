@@ -31,6 +31,44 @@ struct HeaderView: View {
                 .buttonStyle(SecondaryButtonStyle())
                 .disabled(model.isCleaning)
                 .help("全盘只读扫描，找出最大文件；移入废纸篓前会再次确认")
+
+                Menu {
+                    Button {
+                        model.activeSheet = .dockerAnalysis
+                    } label: {
+                        Label(L10n.string("Docker 镜像分析"), systemImage: "shippingbox")
+                    }
+                    Divider()
+                    Button {
+                        model.openDiskUtility()
+                    } label: {
+                        Label(L10n.string("打开磁盘工具"), systemImage: "wrench.and.screwdriver")
+                    }
+                } label: {
+                    HStack(spacing: 5) {
+                        Image(systemName: "wrench.and.screwdriver")
+                        Text(L10n.string("专业工具"))
+                        Image(systemName: "chevron.down")
+                            .font(.system(size: 8, weight: .semibold))
+                    }
+                    .font(.system(size: 13, weight: .medium))
+                    .foregroundStyle(.primary)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 8)
+                    .background(
+                        RoundedRectangle(cornerRadius: 10, style: .continuous)
+                            .fill(Color.primary.opacity(0.055))
+                    )
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 10, style: .continuous)
+                            .strokeBorder(Theme.hairline, lineWidth: 1)
+                    )
+                }
+                .menuStyle(.borderlessButton)
+                .menuIndicator(.hidden)
+                .fixedSize()
+                .disabled(model.isCleaning)
+                .help(L10n.string("Docker 镜像分析与系统磁盘工具"))
             }
 
             Button {

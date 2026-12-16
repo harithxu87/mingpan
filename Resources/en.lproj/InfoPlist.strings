@@ -1,4 +1,5 @@
 /* English app metadata. */
 "CFBundleDisplayName" = "MingDisk";
 "CFBundleName" = "MingDisk";
+"NSAppleMusicUsageDescription" = "MingDisk only reads folder sizes and file metadata to explain disk usage. It does not modify, play, or delete your music or media library. macOS may request this permission while inspecting system folders.";
 "NSDownloadsFolderUsageDescription" = "MingDisk only reads the size and file list of your Downloads folder to explain its disk usage. It never deletes files there automatically.";

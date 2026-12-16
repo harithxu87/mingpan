@@ -43,6 +43,10 @@ struct RuleCardView: View {
                 )
             }
 
+            if rule.id == "docker-disk-image", model.isProfessional {
+                dockerAnalysisPrompt
+            }
+
             if rule.isCleanable, !items.isEmpty {
                 Hairline()
                 selectionArea
@@ -194,6 +198,44 @@ struct RuleCardView: View {
         .background(
             RoundedRectangle(cornerRadius: 10, style: .continuous)
                 .fill(Theme.caution.opacity(0.07))
+        )
+    }
+
+    private var dockerAnalysisPrompt: some View {
+        HStack(alignment: .center, spacing: 10) {
+            ZStack {
+                RoundedRectangle(cornerRadius: 9, style: .continuous)
+                    .fill(Theme.recovery.opacity(0.1))
+                Image(systemName: "shippingbox")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(Theme.recovery)
+            }
+            .frame(width: 34, height: 34)
+
+            VStack(alignment: .leading, spacing: 2) {
+                Text("查看 Docker 内部镜像和容器")
+                    .font(.system(size: 12, weight: .semibold))
+                Text("需要移除时由 Docker 执行，并再次确认。")
+                    .font(.system(size: 11))
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
+            Spacer(minLength: 8)
+
+            Button(L10n.string("打开 Docker 分析")) {
+                model.activeSheet = .dockerAnalysis
+            }
+            .buttonStyle(SecondaryButtonStyle())
+        }
+        .padding(10)
+        .background(
+            RoundedRectangle(cornerRadius: 11, style: .continuous)
+                .fill(Theme.recovery.opacity(0.06))
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 11, style: .continuous)
+                .strokeBorder(Theme.recovery.opacity(0.12), lineWidth: 1)
         )
     }
 

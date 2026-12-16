@@ -2,11 +2,11 @@
 
 <img src="Resources/AppIcon-1024.png" width="96" alt="MingDisk icon">
 
-**A free, local macOS disk toolkit for cleanup, recovery, and disk inspection.**
+**A free, local macOS disk toolkit for cleanup, recovery, Docker analysis, and disk inspection.**
 
 English | [简体中文](README.zh-CN.md)
 
-MingDisk is a local macOS disk toolkit that refuses to treat "large" as "safe to delete". Its routine cleanup catalog explains every path; separate Recovery and Disks modes add file recovery and read-only disk information. The Chinese name is 明盘.
+MingDisk is a local macOS disk toolkit that refuses to treat "large" as "safe to delete". Its routine cleanup catalog explains every path; separate Recovery and Disks modes add file recovery and read-only disk information. Pro tooling adds a largest-files scan, Docker image/container analysis, and a system Disk Utility shortcut. The Chinese name is 明盘.
 
 - macOS 14+
 - Native SwiftUI app with no third-party runtime dependencies
@@ -22,6 +22,7 @@ MingDisk is a local macOS disk toolkit that refuses to treat "large" as "safe to
 - **Move to Trash** by default; permanent deletion requires an extra confirmation checkbox.
 - **Explicit responsibility acknowledgement** before every cleanup: you must confirm that you reviewed the items, accept the Disclaimer, and take responsibility for the cleanup. The primary button stays disabled until it is checked.
 - **Pro full-disk largest-files scan**: read-only, clearly warned, and requires a separate acknowledgement before results are shown. Moving any result to the Trash requires a second warning and checkbox; results are never permanently deleted.
+- **Pro Docker analysis**: inspect the Docker.raw disk image size, Docker space usage, local images (tags, IDs, sizes, age, and referencing containers), and containers (state, image, size). Image and container removal runs through Docker only after an item-specific warning and checkbox; images still used by containers must be freed first. Docker.raw itself is never deleted.
 - **Recovery mode**: browse the Trash and restore a copy to a folder you choose, open Time Machine, and inspect local snapshots in Pro mode.
 - **Disks mode**: volume and physical-disk details, capacity, SMART/media-error counters, read-only `diskutil verifyVolume` checks in Pro mode, and a shortcut to Disk Utility for partitioning, repair, and First Aid.
 - Safe items can be selected with one click; items marked **Needs review** must be selected individually.
@@ -38,7 +39,7 @@ Choose a mode in the sidebar:
 - **Recovery** — recover deleted items from the Trash, open Time Machine, and inspect local snapshots. Recovery only copies; it never empties the Trash.
 - **Disks** — read-only volume and physical-disk information, SMART health, media-error counters, and a read-only file-system check. Partitioning, repair, and First Aid are performed in Disk Utility.
 
-**Novice** is the conservative default. It hides the full-disk scan, volume checks, snapshot details, and deep-recovery notes. **Pro** shows those advanced tools while keeping the same warnings and separate confirmations. You can switch at any time in the sidebar; the choice is remembered.
+**Novice** is the conservative default. It hides the full-disk scan, Docker analysis, the Pro tools menu, volume checks, snapshot details, and deep-recovery notes. **Pro** shows those advanced tools — including Docker analysis and the Pro tools menu — while keeping the same warnings and separate confirmations. You can switch at any time in the sidebar; the choice is remembered.
 
 ## How to use
 
@@ -61,6 +62,12 @@ To use **Disks**, switch to it in the sidebar. The view is read-only. **Check** 
 
 In **Pro** mode, **Largest files** opens a read-only scan of the startup disk's writable data volume. The first screen explains that the scan is outside the reviewed catalog and requires an acknowledgement before starting. Results are sorted by size and are not assessed for deletion safety. Moving selected files requires a second warning and checkbox, only uses the system Trash, and never permanently deletes. Unreadable folders are skipped; Full Disk Access may be required.
 
+### Advanced: Docker image analysis
+
+In **Pro** mode, the **Pro tools** menu (and the Docker card in the reviewed catalog) opens **Docker image analysis**. It shows the Docker.raw disk image's logical and allocated size, `docker system df` usage, local images with tags, IDs, sizes, age, and containers referencing them, plus containers with state, image, and size. It reads through the installed Docker CLI. If Docker Desktop is not running, the sheet explains that and offers to open Docker Desktop before retrying.
+
+Image and container removal uses `docker image rm` or `docker container stop` followed by `docker container rm`, never a forced removal. Each target requires its own warning and acknowledgement, and images still referenced by containers are disabled. Volumes and build cache are shown as usage only. The app never deletes Docker.raw directly, and Docker may not shrink Docker.raw immediately after internal cleanup.
+
 ### Where does the space go?
 
 **Move to Trash** is the default for safety: the files simply move to another location, so disk usage does not drop until the Trash is emptied. Review the contents in Finder, then empty the Trash to free the space. Choose **Delete permanently** in the confirmation sheet if you want space freed immediately.
@@ -75,7 +82,7 @@ To grant access:
 2. Click `+`, choose **MingDisk** from Applications, and turn its switch on. You can also drag the app into the list.
 3. Return to MingDisk and click **Rescan**.
 
-On the first scan macOS may also ask for access to your Downloads folder. That access is used only to report its size; the app never deletes files there automatically.
+On the first scan macOS may also ask for access to your Downloads folder and the Apple Music/media library. These permissions are used only to report folder sizes and metadata; the app never modifies or deletes files there. The media-library prompt is caused by macOS while inspecting system folders and is not required for cleanup.
 
 The app is ad-hoc signed. Rebuilding, moving, or replacing it can make macOS ask for access again. Cache cleanup still works without Full Disk Access.
 
@@ -87,8 +94,9 @@ The app is ad-hoc signed. Rebuilding, moving, or replacing it can make macOS ask
 - **Needs-review items are never included in bulk selection.**
 - **Second validation before deletion.** `PathGuard` checks that the rule is cleanable, the target is still inside the allowed path, and an expanded child is a direct child of its rule root.
 - **Symbolic links are not followed.** Scans skip links, and deleting a folder never follows links to files outside it.
-- **No cleanup option for read-only paths.** Mail, Messages, local backups, Docker images, simulator devices, Steam game data, and `~/Downloads` are explained and recommended against deletion.
+- **No cleanup option for read-only catalog paths.** Mail, Messages, local backups, Docker.raw, simulator devices, Steam game data, and `~/Downloads` are explained and recommended against deletion. The separate Pro Docker analysis can remove Docker-managed images and containers through Docker's CLI after explicit confirmation; it never deletes Docker.raw directly.
 - **Routine cleanup leaves system paths untouched.** `/Library/Caches`, `/System/Library/Caches`, and `/private/var/vm` are reference-only there. The Pro full-disk scan excludes `/private/var/vm` and the separate system volume, but it can still list files under `/Library` and other system data; every move still needs the second confirmation.
+- **Docker removal is Docker-managed.** Docker.raw remains reference-only. Only images and containers you explicitly confirm are passed to Docker for removal; this is not a Trash operation and MingDisk cannot undo it.
 - **Recovery is copy-based.** Trash recovery copies to a folder you choose and leaves the original in the Trash. Disk checks are read-only. No operation empties the Trash automatically.
 - **Fully offline.** No network requests, analytics SDK, account, or auto-update page. The app may open official websites or the PhotoRec guide in your browser when you click those links.
 
@@ -114,13 +122,15 @@ The complete catalog is built into the app. You can print every entry with `ming
 | `~/Library/Developer/CoreSimulator/Caches` | Simulator runtime cache | Safe to clean; simulator app data is not removed |
 | `~/Library/Developer/Xcode/Archives` | Historical build archives and symbol files | Needs review; old builds and crash symbols will be lost |
 | `~/Library/Developer/CoreSimulator/Devices` | Simulator devices, apps, and local files | Reference only; manage them in Xcode |
-| `~/Library/Containers/com.docker.docker/.../Docker.raw` | Docker Desktop Linux VM disk image | Reference only; use Docker's own cleanup tools |
+| `~/Library/Containers/com.docker.docker/.../Docker.raw` | Docker Desktop Linux VM disk image | Reference only; use Docker's cleanup tools or the Pro Docker analysis for images/containers |
 | `~/Library/Application Support/MobileSync/Backup` | Local iPhone/iPad backups | Reference only; this may be the only complete backup |
 | `~/Library/Mail`, `~/Library/Messages` | Local mail/message databases and attachments | Reference only; clean within those apps |
 | `~/Downloads` | Your downloaded files | Reference only; review them yourself |
 | `/Library/Caches`, `/System/Library/Caches`, `/private/var/vm` | System caches and swap/sleep image | Reference only; do not clean manually |
 
-Why is there no "find the biggest files on the whole disk" button? Because that turns documents, photos, and project files into deletion candidates; size alone does not prove safety. MingDisk intentionally limits itself to paths that can be explained and regenerated, and clearly marks the large spaces that need your judgment.
+Why is the largest-files scan Pro-only and Trash-only? A size-first view turns documents, photos, and project files into deletion candidates; size alone does not prove safety. The Pro scan is read-only until a second acknowledgement and can only move selected files to the Trash. Routine cleanup remains limited to paths that can be explained and regenerated.
+
+Why not delete Docker.raw? It holds every local Docker image, container, volume, and build cache. The Pro Docker analysis lets Docker remove individual images and containers after confirmation; it never deletes Docker.raw itself.
 
 ### How sizes are calculated
 
@@ -150,7 +160,7 @@ The repository does not include prebuilt binaries. Requirements: macOS 14+, Swif
 git clone https://github.com/harithxu87/mingpan.git
 cd mingpan
 
-# Run 55 tests
+# Run 61 tests
 swift test
 
 # Check English/Chinese UI string coverage and format placeholders
@@ -186,7 +196,7 @@ REGENERATE_ICON=1 ./scripts/build_app.sh
 Sources/MingPanCore/        scanning, cleanup, path catalog, guards (no UI dependency)
 Sources/MingPan/            SwiftUI views, state, localization, confirmation flow
 Sources/MingPanCLI/         read-only scan CLI
-Tests/MingPanCoreTests/     55 Swift Testing tests
+Tests/MingPanCoreTests/     61 Swift Testing tests
 Resources/                  Info.plist, icons, en.lproj, zh-Hans.lproj
 scripts/                    build, install, icon generation
 docs/design.md              design and safety decisions
@@ -204,10 +214,12 @@ The repository, bundle identifier, and executable target retain the original `mi
 - English and Chinese catalogs have the same rules. UI key coverage and placeholder counts are checked by `scripts/check_localizations.py` (also run by `build_app.sh` when Python 3 is available).
 - App profiles resolve LarkShell, Cursor/Trae ShipIt caches, WorkBuddy BundleMigration, Qoder, Codex, JetBrains and other common names to the right developer. Versions are taken from installed app metadata; unknown cache folders are marked as unverified instead of inventing a publisher or version.
 - Largest-file scanner sorts by size, skips symlinks, honors excluded directories and cancellation, and never deletes. Recovery tests cover Trash scanning, copy restoration with conflict names, and invalid destinations. Disk tests read the real `diskutil` inventory and verify the read-only verify command shape.
+- Docker tests cover size parsing, sample Docker JSON output, image/container reference mapping, the CLI override, Docker.raw size reading, daemon-unavailable errors, and exact image/container removal command shapes.
 
 ### Known limitations
 
 - Routine cleanup covers only the reviewed built-in catalog. The Pro full-disk scan is read-only, covers the startup disk's writable data volume only, and does not identify app leftovers or browser history.
+- Docker analysis requires Docker Desktop and a running Docker daemon. It reads Docker.raw from the standard path and can show the file size even when Docker is stopped; a custom disk-image location is detected only if it matches a known path. Volume and build-cache data is summarized but not removed. Docker controls internal reclamation, so Docker.raw may not shrink immediately.
 - Raw recovery of files already removed from the Trash is not implemented. Recovery mode restores from Trash, Time Machine, and local snapshots; PhotoRec/testdisk is not bundled and is only offered as guidance.
 - No automatic, background, or scheduled cleanup.
 - The app does not empty the Trash; that final decision stays with you. Recovery only copies.
@@ -218,7 +230,7 @@ The repository, bundle identifier, and executable target retain the original `mi
 
 ## Disclaimer and responsibility
 
-MingDisk only acts after you review and confirm the operation. You are responsible for cleanup and full-disk scan selections, for verifying paths, for confirming you have the right to delete files, and for keeping backups. Recovery copies and disk checks do not guarantee success. The software is provided "as is", without warranties. To the maximum extent permitted by applicable law, the developer is not liable for data loss or other damages; liability that cannot be excluded by law is preserved. This is not legal advice. Read the full English and Chinese text in [DISCLAIMER.md](DISCLAIMER.md).
+MingDisk only acts after you review and confirm the operation. You are responsible for cleanup, full-disk scan selections, and Docker image/container removal choices, for verifying paths, for confirming you have the right to delete files, and for keeping backups. Recovery copies and disk checks do not guarantee success. The software is provided "as is", without warranties. To the maximum extent permitted by applicable law, the developer is not liable for data loss or other damages; liability that cannot be excluded by law is preserved. This is not legal advice. Read the full English and Chinese text in [DISCLAIMER.md](DISCLAIMER.md).
 
 By using MingDisk, you acknowledge and accept the disclaimer and the MIT license.
 

@@ -245,7 +245,7 @@ public enum Catalog {
             purpose: "Docker Desktop 的 Linux 虚拟机磁盘镜像，本地镜像、容器、卷和构建缓存都存放在里面。",
             why: "直接删除会丢失全部 Docker 本地数据，且可能让 Docker Desktop 无法正常启动；它不是普通缓存文件。",
             impact: "所有本地镜像、容器、卷和构建缓存都会丢失。",
-            advice: "用 Docker Desktop 的清理功能，或 `docker system prune` / `docker builder prune`；不要手动删除 Docker.raw。"
+            advice: "不要手动删除 Docker.raw。专业模式可用「Docker 镜像分析」查看并移除具体镜像和容器；也可以使用 Docker Desktop 的清理功能。"
         ),
 
         // MARK: - 备份与用户文件

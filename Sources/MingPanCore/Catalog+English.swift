@@ -140,7 +140,7 @@ private let englishRuleText: [String: EnglishRuleText] = [
         purpose: "Docker Desktop's Linux VM disk image, which holds local images, containers, volumes, and build cache.",
         why: "Deleting it directly erases all local Docker data and can prevent Docker Desktop from starting correctly; it is not an ordinary cache file.",
         impact: "All local images, containers, volumes, and build cache will be lost.",
-        advice: "Use Docker Desktop's cleanup tools, or `docker system prune` / `docker builder prune`; do not delete Docker.raw manually."
+        advice: "Do not delete Docker.raw manually. Use the Pro Docker image analysis to inspect and remove specific images and containers, or use Docker Desktop's cleanup tools."
     ),
     "trash": EnglishRuleText(
         title: "Trash",

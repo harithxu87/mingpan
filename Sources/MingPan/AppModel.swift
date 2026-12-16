@@ -50,6 +50,7 @@ enum ActiveSheet: Identifiable {
     case disclaimer
     case profile(ResolvedAppProfile)
     case largestFiles
+    case dockerAnalysis
 
     var id: String {
         switch self {
@@ -63,6 +64,8 @@ enum ActiveSheet: Identifiable {
             return "profile::\(profile.id)"
         case .largestFiles:
             return "largest-files"
+        case .dockerAnalysis:
+            return "docker-analysis"
         }
     }
 }
@@ -560,6 +563,12 @@ final class AppModel: ObservableObject {
 
     func openTrash() {
         NSWorkspace.shared.open(homeURL.appendingPathComponent(".Trash"))
+    }
+
+    func openDiskUtility() {
+        if !NSWorkspace.shared.open(URL(fileURLWithPath: DiskService.diskUtilityPath)) {
+            errorMessage = L10n.string("无法打开系统磁盘工具。")
+        }
     }
 
     func openFullDiskAccessSettings() {

@@ -4,3 +4,5 @@ dist/
 cli-scan.txt
 cli-scan.err
 docs/screenshots/
+
+__pycache__/
