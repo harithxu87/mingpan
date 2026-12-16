@@ -74,7 +74,7 @@ struct CleanupConfirmationSheet: View {
             VStack(alignment: .leading, spacing: 3) {
                 Text("确认清理")
                     .font(.system(size: 21, weight: .bold, design: .rounded))
-                Text("已选择 \(items.count) 项，共 \(ByteText.string(totalBytes))")
+                Text(L10n.format("已选择 %d 项，共 %@", items.count, ByteText.string(totalBytes)))
                     .font(.system(size: 12.5))
                     .foregroundStyle(.secondary)
             }
@@ -126,7 +126,7 @@ struct CleanupConfirmationSheet: View {
                     .font(.system(size: 11, weight: .semibold))
                     .foregroundStyle(.secondary)
                 Spacer()
-                Text("安全 \(safeItems.count) · 需确认 \(cautionItems.count)")
+                Text(L10n.format("安全 %d · 需确认 %d", safeItems.count, cautionItems.count))
                     .font(.system(size: 10.5))
                     .foregroundStyle(.secondary)
             }
@@ -161,7 +161,7 @@ struct CleanupConfirmationSheet: View {
         VStack(alignment: .leading, spacing: 8) {
             RiskCallout(
                 risk: .caution,
-                text: "其中 \(cautionItems.count) 项标记为「需确认」，可能涉及重新下载、构建变慢或旧归档丢失。请先确认这些影响。"
+                text: L10n.format("其中 %d 项标记为「需确认」，可能涉及重新下载、构建变慢或旧归档丢失。请先确认这些影响。", cautionItems.count)
             )
             Toggle(isOn: $acknowledgedCaution) {
                 Text("我已了解「需确认」项目的清理影响")
@@ -251,13 +251,13 @@ private struct ModeChoice: View {
     }
 
     private var title: String {
-        mode == .trash ? "移到废纸篓" : "永久删除"
+        L10n.string(mode == .trash ? "移到废纸篓" : "永久删除")
     }
 
     private var subtitle: String {
         mode == .trash
-            ? "可恢复 · 清倒废纸篓后释放空间"
-            : "立即释放 · 无法恢复"
+            ? L10n.string("可恢复 · 清倒废纸篓后释放空间")
+            : L10n.string("立即释放 · 无法恢复")
     }
 
     var body: some View {

@@ -33,7 +33,7 @@ struct HeaderView: View {
                     } else {
                         Image(systemName: "arrow.clockwise")
                     }
-                    Text(model.isScanning ? "扫描中" : "重新扫描")
+                    Text(L10n.string(model.isScanning ? "扫描中" : "重新扫描"))
                 }
             }
             .buttonStyle(SecondaryButtonStyle())
@@ -57,19 +57,19 @@ struct SummaryStrip: View {
         HStack(spacing: 10) {
             SummaryPill(
                 icon: "checkmark.seal.fill",
-                title: "可安全清理",
+                title: L10n.string("可安全清理"),
                 value: isLoading ? "—" : ByteText.string(model.safeBytes),
                 color: Theme.brand
             )
             SummaryPill(
                 icon: "exclamationmark.triangle.fill",
-                title: "需确认",
+                title: L10n.string("需确认"),
                 value: isLoading ? "—" : ByteText.string(model.cautionBytes),
                 color: Theme.caution
             )
             SummaryPill(
                 icon: "eye.fill",
-                title: "仅供了解",
+                title: L10n.string("仅供了解"),
                 value: isLoading ? "—" : ByteText.string(model.referenceBytes),
                 color: Theme.reference
             )
@@ -86,9 +86,11 @@ struct SummaryStrip: View {
                             : "checkmark.circle"
                     )
                     Text(
-                        model.areAllSafeItemsSelected
-                            ? "取消安全项"
-                            : "选中全部安全项"
+                        L10n.string(
+                            model.areAllSafeItemsSelected
+                                ? "取消安全项"
+                                : "选中全部安全项"
+                        )
                     )
                 }
             }
@@ -125,7 +127,7 @@ struct InitialScanningView: View {
                 .tint(Theme.brand)
                 .frame(width: 340)
 
-            Text("已完成 \(progress.completedRules) / \(progress.totalRules) 个路径")
+            Text(L10n.format("已完成 %d / %d 个路径", progress.completedRules, progress.totalRules))
                 .font(.system(size: 11.5))
                 .foregroundStyle(.secondary)
                 .monospacedDigit()
@@ -139,9 +141,9 @@ struct ScanProgressBanner: View {
     let progress: ScanProgress
 
     private var detail: String {
-        var parts = ["已完成 \(progress.completedRules) / \(progress.totalRules)"]
+        var parts = [L10n.format("已完成 %d / %d", progress.completedRules, progress.totalRules)]
         if let title = progress.currentRuleTitle {
-            parts.append("最近完成：\(title)")
+            parts.append(L10n.format("最近完成：%@", title))
         }
         return parts.joined(separator: " · ")
     }
@@ -299,25 +301,25 @@ struct BottomBar: View {
 
     private var selectionTitle: String {
         if model.selectedCount == 0 {
-            return "尚未选择清理项"
+            return L10n.string("尚未选择清理项")
         }
-        return "已选择 \(model.selectedCount) 项 · \(ByteText.string(model.selectedBytes))"
+        return L10n.format("已选择 %d 项 · %@", model.selectedCount, ByteText.string(model.selectedBytes))
     }
 
     private var selectionSubtitle: String {
         if model.isCleaning {
-            return "正在清理，请稍候…"
+            return L10n.string("正在清理，请稍候…")
         }
         if model.isScanning {
-            return "扫描完成后才能清理。"
+            return L10n.string("扫描完成后才能清理。")
         }
         if model.selectedCount == 0 {
-            return "勾选项目，或使用上方的“选中全部安全项”。"
+            return L10n.string("勾选项目，或使用上方的“选中全部安全项”。")
         }
         if model.selectedCautionCount > 0 {
-            return "安全 \(model.selectedSafeCount) 项 · 需确认 \(model.selectedCautionCount) 项；下一步会再次确认。"
+            return L10n.format("安全 %d 项 · 需确认 %d 项；下一步会再次确认。", model.selectedSafeCount, model.selectedCautionCount)
         }
-        return "全部是可安全清理的项目；下一步可选择移入废纸篓或永久删除。"
+        return L10n.string("全部是可安全清理的项目；下一步可选择移入废纸篓或永久删除。")
     }
 
     var body: some View {

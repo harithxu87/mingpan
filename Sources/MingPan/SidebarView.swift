@@ -174,7 +174,7 @@ private struct SidebarRow: View {
         .onHover { hovering in
             isHovering = hovering
         }
-        .accessibilityLabel("\(filter.title)，\(count) 个路径")
+        .accessibilityLabel(L10n.format("%@，%d 个路径", filter.title, count))
     }
 }
 
@@ -190,13 +190,17 @@ private struct DiskUsageCard: View {
                     .font(.system(size: 10.5, weight: .semibold))
                     .foregroundStyle(.secondary)
                 if let usage {
-                    Text("已用 \(ByteText.string(usage.usedBytes))")
-                        .font(.system(size: 12.5, weight: .semibold, design: .rounded))
+                    Text(L10n.format("已用 %@", ByteText.string(usage.usedBytes)))
+                        .font(.system(size: 12, weight: .semibold, design: .rounded))
                         .monospacedDigit()
-                    Text("可用 \(ByteText.string(usage.freeBytes))")
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.75)
+                    Text(L10n.format("可用 %@", ByteText.string(usage.freeBytes)))
                         .font(.system(size: 10.5))
                         .foregroundStyle(.secondary)
                         .monospacedDigit()
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
                 } else {
                     Text("读取中…")
                         .font(.system(size: 12.5, weight: .semibold))
@@ -239,7 +243,7 @@ private struct DiskUsageCard: View {
                 .monospacedDigit()
         }
         .frame(width: 58, height: 58)
-        .accessibilityLabel("磁盘已用 \(percentText)")
+        .accessibilityLabel(L10n.format("磁盘已用 %@", percentText))
     }
 
     private var percentText: String {

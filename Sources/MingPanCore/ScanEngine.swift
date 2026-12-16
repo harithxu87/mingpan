@@ -141,7 +141,9 @@ public struct ScanEngine: Sendable {
                     issues.append(
                         ScanIssue(
                             path: PathResolver.displayPath(for: child, home: home),
-                            message: measurement.permissionDenied ? "没有读取权限。" : "读取失败，未纳入清理列表。",
+                            message: measurement.permissionDenied
+                                ? AppEnvironment.text("没有读取权限。", "No read permission.")
+                                : AppEnvironment.text("读取失败，未纳入清理列表。", "Read failed; not included in the cleanup list."),
                             isPermission: measurement.permissionDenied
                         )
                     )
@@ -180,7 +182,9 @@ public struct ScanEngine: Sendable {
             issues.append(
                 ScanIssue(
                     path: PathResolver.displayPath(for: root, home: home),
-                    message: measurement.permissionDenied ? "没有读取权限。" : "读取失败，未纳入清理列表。",
+                    message: measurement.permissionDenied
+                                ? AppEnvironment.text("没有读取权限。", "No read permission.")
+                                : AppEnvironment.text("读取失败，未纳入清理列表。", "Read failed; not included in the cleanup list."),
                     isPermission: measurement.permissionDenied
                 )
             )
@@ -195,7 +199,7 @@ public struct ScanEngine: Sendable {
             issues.append(
                 ScanIssue(
                     path: PathResolver.displayPath(for: root, home: home),
-                    message: "部分内容无法读取，显示的大小可能偏小。",
+                    message: AppEnvironment.text("部分内容无法读取，显示的大小可能偏小。", "Some content could not be read; the reported size may be too small."),
                     isPermission: measurement.permissionDenied
                 )
             )
@@ -237,7 +241,9 @@ public struct ScanEngine: Sendable {
         let permissionDenied = SizeCalculator.isPermissionError(error)
         return ScanIssue(
             path: PathResolver.displayPath(for: url, home: home),
-            message: permissionDenied ? "没有读取权限。" : "读取失败：\(error.localizedDescription)",
+            message: permissionDenied
+                ? AppEnvironment.text("没有读取权限。", "No read permission.")
+                : AppEnvironment.text("读取失败：\(error.localizedDescription)", "Read failed: \(error.localizedDescription)"),
             isPermission: permissionDenied
         )
     }

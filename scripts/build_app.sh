@@ -8,6 +8,10 @@ if [[ ! -f "Resources/AppIcon.icns" || "${REGENERATE_ICON:-0}" == "1" ]]; then
   python3 scripts/make_icon.py
 fi
 
+if command -v python3 >/dev/null 2>&1; then
+  python3 scripts/check_localizations.py
+fi
+
 swift build -c release --product MingPan
 BIN_DIR="$(swift build -c release --show-bin-path)"
 BIN="$BIN_DIR/MingPan"
@@ -31,6 +35,11 @@ cp "$BIN" "$APP_BUNDLE/Contents/MacOS/MingPan"
 chmod +x "$APP_BUNDLE/Contents/MacOS/MingPan"
 cp "Resources/Info.plist" "$APP_BUNDLE/Contents/Info.plist"
 cp "Resources/AppIcon.icns" "$APP_BUNDLE/Contents/Resources/AppIcon.icns"
+for lproj in "$ROOT"/Resources/*.lproj; do
+  if [[ -d "$lproj" ]]; then
+    cp -R "$lproj" "$APP_BUNDLE/Contents/Resources/"
+  fi
+done
 printf 'APPL????' > "$APP_BUNDLE/Contents/PkgInfo"
 
 codesign --force --sign - --timestamp=none "$APP_BUNDLE"

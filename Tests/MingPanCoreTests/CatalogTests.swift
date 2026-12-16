@@ -115,4 +115,54 @@ struct CatalogTests {
             Set(cautious.map(\.id)) == Set(["playwright-cache", "gradle-cache", "xcode-archives"])
         )
     }
+
+    @Test("英文词典与中文词典结构一致且每条都有翻译")
+    func englishCatalogCoversEveryRule() throws {
+        #expect(Catalog.english.count == Catalog.all.count)
+        #expect(Catalog.english.map(\.id) == Catalog.all.map(\.id))
+        #expect(Catalog.rules(for: .english).map(\.id) == Catalog.english.map(\.id))
+        #expect(Catalog.rules(for: .chinese).map(\.id) == Catalog.all.map(\.id))
+
+        for (chinese, english) in zip(Catalog.all, Catalog.english) {
+            #expect(english.id == chinese.id)
+            #expect(english.pathTemplate == chinese.pathTemplate)
+            #expect(english.risk == chinese.risk)
+            #expect(english.isCleanable == chinese.isCleanable)
+            #expect(english.expandsChildren == chinese.expandsChildren)
+            #expect(english.category == chinese.category)
+            #expect(!english.title.isEmpty)
+            #expect(!english.purpose.isEmpty)
+            #expect(!english.why.isEmpty)
+            #expect(!english.impact.isEmpty)
+            #expect(english.advice?.isEmpty == false || chinese.advice == nil)
+            #expect((english.advice == nil) == (chinese.advice == nil))
+            #expect(
+                english.purpose != chinese.purpose,
+                "\(chinese.id) 的英文 purpose 疑似缺失了翻译"
+            )
+            #expect(
+                english.why != chinese.why,
+                "\(chinese.id) 的英文 why 疑似缺失了翻译"
+            )
+            #expect(
+                english.impact != chinese.impact,
+                "\(chinese.id) 的英文 impact 疑似缺失了翻译"
+            )
+        }
+    }
+
+    @Test("类别与风险标签支持中英文")
+    func categoryAndRiskLabelsAreLocalized() {
+        #expect(CleanupCategory.caches.title(for: .english) == "Caches & Logs")
+        #expect(CleanupCategory.developer.title(for: .english) == "Developer Tools")
+        #expect(CleanupCategory.protectedData.title(for: .english) == "Backups & Files")
+        #expect(CleanupCategory.system.title(for: .english) == "System Paths")
+        #expect(CleanupCategory.caches.title(for: .chinese) == "缓存与日志")
+
+        #expect(RiskLevel.safe.label(for: .english) == "Safe to clean")
+        #expect(RiskLevel.caution.label(for: .english) == "Needs review")
+        #expect(RiskLevel.reference.label(for: .english) == "Reference only")
+        #expect(RiskLevel.safe.compactLabel(for: .chinese) == "安全")
+        #expect(RiskLevel.caution.compactLabel(for: .english) == "Review")
+    }
 }

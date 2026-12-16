@@ -84,25 +84,28 @@ struct ContentView: View {
                 } else if !model.searchIsEmpty {
                     EmptyStateView(
                         icon: "magnifyingglass",
-                        title: "没有匹配的路径",
-                        message: "没有路径匹配「\(model.searchText.trimmingCharacters(in: .whitespacesAndNewlines))」。可以试试搜索“缓存”“日志”“Xcode”或“备份”。",
-                        actionTitle: "清空搜索",
+                        title: L10n.string("没有匹配的路径"),
+                        message: L10n.format(
+                            "没有路径匹配「%@」。可以试试搜索“缓存”“日志”“Xcode”或“备份”。",
+                            model.searchText.trimmingCharacters(in: .whitespacesAndNewlines)
+                        ),
+                        actionTitle: L10n.string("清空搜索"),
                         action: { model.searchText = "" }
                     )
                 } else if case .category = model.filter {
                     EmptyStateView(
                         icon: "tray",
-                        title: "这个分类暂时没有内容",
-                        message: "明盘只扫描已审核的固定路径。可以回到总览看看其他分类。",
-                        actionTitle: "查看总览",
+                        title: L10n.string("这个分类暂时没有内容"),
+                        message: L10n.string("明盘只扫描已审核的固定路径。可以回到总览看看其他分类。"),
+                        actionTitle: L10n.string("查看总览"),
                         action: { model.filter = .all }
                     )
                 } else {
                     EmptyStateView(
                         icon: "tray",
-                        title: "没有发现可展示的路径",
-                        message: "这台 Mac 上没有找到路径词典中的可读取内容。可以尝试重新扫描。",
-                        actionTitle: "重新扫描",
+                        title: L10n.string("没有发现可展示的路径"),
+                        message: L10n.string("这台 Mac 上没有找到路径词典中的可读取内容。可以尝试重新扫描。"),
+                        actionTitle: L10n.string("重新扫描"),
                         action: { model.startScan() }
                     )
                 }
@@ -139,7 +142,7 @@ private struct SectionHeader: View {
                 .foregroundStyle(Theme.brand)
             Text(category.title)
                 .font(.system(size: 14, weight: .semibold, design: .rounded))
-            Text("\(results.count) 个路径")
+            Text(L10n.format("%d 个路径", results.count))
                 .font(.system(size: 10.5))
                 .foregroundStyle(.secondary)
             Spacer()

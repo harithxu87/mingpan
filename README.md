@@ -1,162 +1,187 @@
-# 明盘 MingPan
+# MingDisk (明盘)
 
-<img src="Resources/AppIcon-1024.png" width="96" alt="明盘图标">
+<img src="Resources/AppIcon-1024.png" width="96" alt="MingDisk icon">
 
 **A free, local macOS disk cleaner that explains every path before you delete it.**
 
-一款免费、完全本机运行的 macOS 磁盘清理工具。它不把“变大”当成“可以删”：每条常见路径都写清楚**作用**、**为什么可以删**（或为什么不能直接删）和**清理后的影响**，让你在释放空间前先看懂会发生什么。
+English | [简体中文](README.zh-CN.md)
 
-- 支持 macOS 14+
-- 原生 SwiftUI 应用，无第三方运行时依赖
-- 当前版本：0.1.0
+MingDisk is a macOS disk cleaner that refuses to treat "large" as "safe to delete". Every reviewed path is shown with **what it is**, **why it is safe to delete** (or why it is not), and **what happens after cleanup**. The Chinese name is 明盘.
 
-## 功能
+- macOS 14+
+- Native SwiftUI app with no third-party runtime dependencies
+- English and Simplified Chinese interfaces, plus an English/Chinese path catalog
+- Current version: 0.1.0
 
-- 内置经过审核的路径词典，覆盖缓存、日志、开发工具、备份和系统路径。
-- 每条路径展示：作用、可删原因、清理后影响、建议；只读路径改为展示为什么不能删。
-- 默认移入废纸篓；永久删除必须在确认页额外勾选，二次确认。
-- 可安全清理项可以一键选中；“需确认”项只能逐项勾选。
-- 支持搜索、分类筛选、磁盘空间摘要、清理结果提示。
-- 需要访问受保护目录时，提供“完全磁盘访问权限”的系统设置入口。
-- 附带只读命令行工具 `mingpan-cli`，不会删除任何文件。
-- 完全离线：没有网络请求、统计 SDK、账号体系或付费订阅。
+## Features
 
-## 怎么用
+- A reviewed path catalog covering caches, logs, developer tools, backups, and system paths.
+- Each path explains its purpose, why it can be deleted, its impact, and practical advice. Read-only paths explain why they should not be deleted.
+- **Move to Trash** by default; permanent deletion requires an extra confirmation checkbox.
+- Safe items can be selected with one click; items marked **Needs review** must be selected individually.
+- Search, category filters, disk usage summary, permission guidance, and post-cleanup feedback.
+- A read-only command-line companion, `mingpan-cli`, which never deletes files.
+- Fully offline: no network requests, analytics SDK, account system, or subscription.
 
-1. 打开「明盘」，等待扫描完成。结果按分类展示，每张卡片都带说明。
-2. 勾选要清理的项目；也可以点击「选中全部安全项」。
-   - **可安全清理**：可以重新生成的缓存，一键选中只会选这些。
-   - **需确认**：清理有明显代价（例如 Playwright 浏览器要重新下载），只能逐项勾选。
-   - **仅供了解**：用户文件、备份或系统路径，没有勾选框，只展示原因和建议。
-3. 点击底部「清理选中项」，在确认页选择：
-   - **移到废纸篓**：可恢复；**清倒废纸篓后**空间才会真正释放。
-   - **永久删除**：立即释放空间；删除后无法恢复。
-4. 清理完成后会自动重新扫描并显示结果。
+## How to use
 
-### 关于空间释放
+1. Open **MingDisk** (shown as **明盘** in Chinese) and wait for the scan to finish. Results are grouped into categories and every card carries an explanation.
+2. Select items, or use **Select all safe items**.
+   - **Safe to clean**: regenerable caches. The bulk selection only chooses these.
+   - **Needs review**: cleanup has a real cost, such as re-downloading Playwright browsers. These items must be selected individually.
+   - **Reference only**: user files, backups, or system paths. There is no checkbox; the card explains why.
+3. Choose **Clean selected** and pick a cleanup method in the confirmation sheet:
+   - **Move to Trash**: recoverable. Space is freed only after the Trash is emptied.
+   - **Delete permanently**: frees space immediately, cannot be undone, and needs an additional confirmation.
+4. The app rescans automatically after cleanup and reports the result.
 
-默认的「移到废纸篓」是为安全考虑：文件只是换了个位置，磁盘占用不会立刻下降。确认内容后，在访达中清倒废纸篓才会释放空间。如果想要立即释放空间，可以在确认页显式选择「永久删除」。
+### Where does the space go?
 
-### 可选：完全磁盘访问权限
+**Move to Trash** is the default for safety: the files simply move to another location, so disk usage does not drop until the Trash is emptied. Review the contents in Finder, then empty the Trash to free the space. Choose **Delete permanently** in the confirmation sheet if you want space freed immediately.
 
-部分目录受 macOS 保护（邮件、信息、iOS 备份，以及一些 Apple 应用的缓存）。没有授权时仍然可以清理其他缓存，但受保护的目录会提示「没有读取权限」。
+### Optional: Full Disk Access
 
-授权步骤：
+Some folders are protected by macOS: Mail, Messages, iOS backups, and caches belonging to some Apple apps. Without access you can still clean ordinary caches, but protected folders are reported as unreadable.
 
-1. 点击界面上的「去授权」或侧栏的「部分目录不可读」。
-2. 打开 **系统设置 → 隐私与安全性 → 完全磁盘访问权限**。
-3. 点击列表下方的 `+`，从「应用程序」中选择 **明盘**；也可以把构建好的 `明盘.app` 拖进去。确保右侧开关打开。
-4. 回到明盘，点击「重新扫描」。
+To grant access:
 
-说明：本应用使用 ad-hoc 签名。重新构建、移动应用或替换应用后，macOS 可能要求重新授权一次。没有授权不会影响缓存类路径的安全清理。
+1. Click **Grant access** in the app, or open **System Settings → Privacy & Security → Full Disk Access**.
+2. Click `+`, choose **MingDisk** from Applications, and turn its switch on. You can also drag the app into the list.
+3. Return to MingDisk and click **Rescan**.
 
-## 安全边界
+On the first scan macOS may also ask for access to your Downloads folder. That access is used only to report its size; the app never deletes files there automatically.
 
-- **只清明白的路径**：清理目标只能来自内置路径词典；应用和 CLI 都不接受用户输入的任意路径。
-- **默认可恢复**：默认进入废纸篓；永久删除需要额外勾选确认。
-- **需确认项不参与一键选择**：全局「选中全部安全项」只会选中 `safe` 项目。
-- **清理前二次校验**：`PathGuard` 会在真正删除前再次检查规则是否可清理、路径是否仍在白名单内、展开目录的子项是否是直接子项。
-- **不跟随符号链接**：扫描跳过符号链接；删除目录时也不会顺着目录内的链接删除外部文件。
-- **只读路径不提供清理入口**：邮件、信息、本地备份、Docker 镜像、模拟器设备、Steam 游戏数据、`~/Downloads` 等只解释和建议。
-- **不碰系统路径**：`/Library/Caches`、`/System/Library/Caches`、`/private/var/vm` 仅作为说明展示。
-- **完全离线**：没有网络请求、没有统计 SDK、没有账号、没有自动更新页面。
+The app is ad-hoc signed. Rebuilding, moving, or replacing it can make macOS ask for access again. Cache cleanup still works without Full Disk Access.
 
-## 路径词典（节选）
+## Safety model
 
-完整词典内置在应用里，也可以在命令行运行 `mingpan-cli` 打印每条规则的完整说明（`--short` 只看摘要）。每条规则都包含「作用 / 为什么可以删 / 清理后 / 提示」；只读规则显示「为什么不要直接删 / 如果直接删除 / 建议」。
+- **Only reviewed catalog paths can be cleaned.** Neither the app nor the CLI accepts arbitrary paths.
+- **Trash by default.** Permanent deletion needs an additional confirmation.
+- **Needs-review items are never included in bulk selection.**
+- **Second validation before deletion.** `PathGuard` checks that the rule is cleanable, the target is still inside the allowed path, and an expanded child is a direct child of its rule root.
+- **Symbolic links are not followed.** Scans skip links, and deleting a folder never follows links to files outside it.
+- **No cleanup option for read-only paths.** Mail, Messages, local backups, Docker images, simulator devices, Steam game data, and `~/Downloads` are explained and recommended against deletion.
+- **System paths stay untouched.** `/Library/Caches`, `/System/Library/Caches`, and `/private/var/vm` are reference-only.
+- **Fully offline.** No network requests, analytics SDK, account, or auto-update page.
 
-| 路径 | 作用 | 处理方式 |
+## Path catalog (excerpt)
+
+The complete catalog is built into the app. You can print every entry with `mingpan-cli` (`--short` omits the explanations). Each entry contains **what it is / why it is safe / after cleaning / tip**. Read-only entries use **why not delete / if deleted / better option** instead.
+
+| Path | Purpose | Handling |
 | --- | --- | --- |
-| `~/Library/Caches` | 应用为了加速加载保存的临时数据、缩略图、索引、下载分片 | 可安全清理；拆成具体子项，且排除下面有专属规则的缓存 |
-| `~/Library/Logs` | 应用、安装器和组件的运行日志、崩溃报告 | 可安全清理；拆成具体子项 |
-| `~/Library/Caches/pip` | pip 下载的 Python 包缓存 | 可安全清理；不卸载已安装的包 |
-| `~/Library/Caches/Homebrew` | Homebrew 下载的安装包缓存 | 可安全清理；不卸载软件 |
-| `~/Library/Caches/JetBrains` | JetBrains IDE 的索引、编译和插件缓存 | 可安全清理；重新打开项目时重新建索引 |
-| `~/Library/Caches/Google` | Chrome / Google 应用的网页缓存 | 可安全清理；书签、密码、登录状态不在这里 |
-| `~/Library/Caches/ms-playwright` | Playwright 下载的浏览器二进制 | 需确认；删除后测试前要重新安装浏览器 |
-| `~/Library/Caches/CocoaPods` | CocoaPods 的 Pod 源码与 spec 缓存 | 可安全清理；下次安装重新下载 |
-| `~/Library/Caches/Yarn` | Yarn 的包缓存 | 可安全清理；不删除 `node_modules` |
-| `~/.npm/_cacache` | npm 包元数据和 tarball 缓存 | 可安全清理；不删除已安装的 `node_modules` |
-| `~/.gradle/caches` | Gradle 依赖与构建缓存 | 需确认；离线构建可能失败 |
-| `~/Library/Developer/Xcode/DerivedData` | Xcode 编译中间产物和索引 | 可安全清理；第一次重新编译变慢 |
-| `~/Library/Developer/Xcode/iOS DeviceSupport` | 连接 iOS 设备时缓存的系统符号 | 可安全清理；首次调试需重新准备 |
-| `~/Library/Developer/CoreSimulator/Caches` | 模拟器运行时缓存 | 可安全清理；不删除模拟器内的 App 数据 |
-| `~/Library/Developer/Xcode/Archives` | 历史构建归档与符号文件 | 需确认；会丢失旧构建和崩溃符号 |
-| `~/Library/Developer/CoreSimulator/Devices` | 模拟器设备、App 与本地文件 | 仅供了解；在 Xcode 中管理，别整个目录删 |
-| `~/Library/Containers/com.docker.docker/.../Docker.raw` | Docker Desktop 的虚拟机磁盘镜像 | 仅供了解；请用 Docker 自带清理，不要手删文件 |
-| `~/Library/Application Support/MobileSync/Backup` | iPhone / iPad 本地备份 | 仅供了解；可能是唯一完整备份 |
-| `~/Library/Mail`、`~/Library/Messages` | 邮件 / 信息的本地数据库和附件 | 仅供了解；在对应 App 内清理 |
-| `~/Downloads` | 你的下载文件 | 仅供了解；按时间自行筛选 |
-| `/Library/Caches`、`/System/Library/Caches`、`/private/var/vm` | 系统级缓存、系统缓存、虚拟内存/休眠镜像 | 仅供了解；不要手动清理 |
+| `~/Library/Caches` | Temporary data apps keep for faster loading: web assets, thumbnails, indexes, download fragments | Safe to clean; split into concrete items, with dedicated caches excluded |
+| `~/Library/Logs` | Runtime logs and crash reports from apps, installers, and components | Safe to clean; split into concrete items |
+| `~/Library/Caches/pip` | Python package cache used by pip | Safe to clean; installed packages are untouched |
+| `~/Library/Caches/Homebrew` | Download cache for Homebrew | Safe to clean; installed software is untouched |
+| `~/Library/Caches/JetBrains` | Indexes, compilation caches, and plugin caches used by JetBrains IDEs | Safe to clean; indexes are rebuilt on demand |
+| `~/Library/Caches/Google` | Web cache used by Chrome and other Google apps | Safe to clean; bookmarks, passwords, and sign-in state are elsewhere |
+| `~/Library/Caches/ms-playwright` | Browser binaries downloaded by Playwright | Needs review; reinstall browsers before running tests |
+| `~/Library/Caches/CocoaPods` | Pod source and spec cache | Safe to clean; re-downloaded on install |
+| `~/Library/Caches/Yarn` | Package cache used by Yarn | Safe to clean; project `node_modules` is untouched |
+| `~/.npm/_cacache` | npm package metadata and tarball cache | Safe to clean; installed `node_modules` is untouched |
+| `~/.gradle/caches` | Gradle dependency and build cache | Needs review; offline builds may fail |
+| `~/Library/Developer/Xcode/DerivedData` | Xcode build intermediates and indexes | Safe to clean; the first rebuild is slower |
+| `~/Library/Developer/Xcode/iOS DeviceSupport` | System symbols cached for debugging an iOS device | Safe to clean; the first debug session needs to prepare symbols again |
+| `~/Library/Developer/CoreSimulator/Caches` | Simulator runtime cache | Safe to clean; simulator app data is not removed |
+| `~/Library/Developer/Xcode/Archives` | Historical build archives and symbol files | Needs review; old builds and crash symbols will be lost |
+| `~/Library/Developer/CoreSimulator/Devices` | Simulator devices, apps, and local files | Reference only; manage them in Xcode |
+| `~/Library/Containers/com.docker.docker/.../Docker.raw` | Docker Desktop Linux VM disk image | Reference only; use Docker's own cleanup tools |
+| `~/Library/Application Support/MobileSync/Backup` | Local iPhone/iPad backups | Reference only; this may be the only complete backup |
+| `~/Library/Mail`, `~/Library/Messages` | Local mail/message databases and attachments | Reference only; clean within those apps |
+| `~/Downloads` | Your downloaded files | Reference only; review them yourself |
+| `/Library/Caches`, `/System/Library/Caches`, `/private/var/vm` | System caches and swap/sleep image | Reference only; do not clean manually |
 
-为什么不提供一个“全盘找出最大文件”的按钮？因为那会把文档、照片、项目文件等用户数据变成删除候选；大小本身并不能证明可以安全删除。本工具选择只覆盖能被解释清楚、可重建的缓存类路径，并明确标出哪些大空间需要你自己判断。
+Why is there no "find the biggest files on the whole disk" button? Because that turns documents, photos, and project files into deletion candidates; size alone does not prove safety. MingDisk intentionally limits itself to paths that can be explained and regenerated, and clearly marks the large spaces that need your judgment.
 
-### 大小是怎么计算的
+### How sizes are calculated
 
-- 使用文件的**实际分配空间**作为近似值，再汇总成卡片和分类的大小。
-- APFS 的克隆、硬链接共享空间以及压缩可能让所有条目直接相加与访达/Disk Utility 有差异；以系统显示为准。
-- 受权限限制的内容会计入读取问题提示，大小可能偏小。
+- Sizes use the **allocated size** on disk as an approximation and are summed into cards and categories.
+- APFS clones, hard links, and compression can make the totals differ from Finder or Disk Utility; the system's figure is authoritative.
+- Unreadable content is reported as a read issue, and the reported size may be too small.
 
-## 开发与构建
+## Language
 
-仓库不附带预编译二进制。要求 macOS 14+、Swift 6 工具链或 Xcode Command Line Tools。测试使用工具链自带的 Swift Testing，不需要完整 Xcode。
+MingDisk follows the macOS app language by default. The English interface and app name are **MingDisk**; the Chinese interface and app name are **明盘**.
+
+To switch only this app:
+
+1. Open **System Settings → General → Language & Region**.
+2. Under **Applications**, click `+` and choose **MingDisk** (or **明盘** in Chinese).
+3. Choose **English** or **简体中文**, then relaunch the app.
+
+For testing, you can also launch with `-AppleLanguages '(en)'`. The CLI accepts `--lang en` or `--lang zh-Hans`; without it, it follows the system language.
+
+## Development and build
+
+The repository does not include prebuilt binaries. Requirements: macOS 14+, Swift 6 or the Xcode Command Line Tools. Tests use the Swift Testing framework bundled with the toolchain; full Xcode is not required.
 
 ```bash
 git clone https://github.com/harithxu87/mingpan.git
 cd mingpan
 
-# 运行 33 个测试
+# Run 35 tests
 swift test
 
-# 只读扫描当前主目录，不删除任何文件
+# Check English/Chinese UI string coverage and format placeholders
+python3 scripts/check_localizations.py
+
+# Read-only scan of the current home directory; nothing is deleted
 swift run mingpan-cli --short
 swift run mingpan-cli --all
 
-# 构建、ad-hoc 签名并打包到 dist/
+# Force a language
+swift run mingpan-cli --lang en --short
+swift run mingpan-cli --lang zh-Hans --short
+
+# Build, ad-hoc sign, and package into dist/
 ./scripts/build_app.sh
 
-# 安装到 /Applications 并打开
+# Install to /Applications and open
 ./scripts/install_app.sh
 
-# 只打开已安装的应用
+# Open the installed app
 open /Applications/明盘.app
 ```
 
-重新生成图标（需要 Python 3、Pillow、numpy；图标已经随仓库提供）：
+Regenerate the icon (requires Python 3, Pillow, and numpy; the icon is included in the repository):
 
 ```bash
 REGENERATE_ICON=1 ./scripts/build_app.sh
 ```
 
-### 目录结构
+### Project layout
 
 ```
-Sources/MingPanCore/        扫描、清理、路径词典、路径守卫（无 UI 依赖）
-Sources/MingPan/            SwiftUI 界面、状态与确认流程
-Sources/MingPanCLI/         只读扫描命令行
-Tests/MingPanCoreTests/     33 个 Swift Testing 测试
-Resources/                  Info.plist、应用图标
-scripts/                    构建、安装、图标生成
-docs/design.md              设计与安全决策
+Sources/MingPanCore/        scanning, cleanup, path catalog, guards (no UI dependency)
+Sources/MingPan/            SwiftUI views, state, localization, confirmation flow
+Sources/MingPanCLI/         read-only scan CLI
+Tests/MingPanCoreTests/     35 Swift Testing tests
+Resources/                  Info.plist, icons, en.lproj, zh-Hans.lproj
+scripts/                    build, install, icon generation
+docs/design.md              design and safety decisions
 ```
 
-### 安全相关测试
+The repository, bundle identifier, and executable target retain the original `mingpan` / `MingPan` naming for compatibility. The user-facing English product name is MingDisk and the Chinese name is 明盘.
 
-- 路径词典字段完整性、ID/路径唯一性、可清理路径都在用户主目录内。
-- 扫描去重（父缓存跳过已有专属规则的子项）、跳过符号链接、跳过空目录。
-- `PathGuard` 拒绝越界、嵌套、只读规则、符号链接、主目录本身和 absolute 路径。
-- 清理引擎区分废纸篓与永久删除；永久删除不调用废纸篓；拒绝伪造条目；删除目录时不会跟随内部链接。
+### Safety-related tests
 
-### 已知限制
+- Catalog fields are complete; IDs and paths are unique; every cleanable path stays inside the user's home directory.
+- Scan deduplication (an app-cache parent skips children with dedicated rules), symlink skipping, and empty-directory handling.
+- `PathGuard` rejects out-of-scope paths, nested paths, read-only rules, symlinks, the home directory itself, and absolute paths outside the home.
+- The cleaner distinguishes Trash from permanent deletion; permanent deletion never calls the Trash handler; crafted items are rejected; deleting a folder does not follow inner symlinks.
+- English and Chinese catalogs have the same rules. UI key coverage and placeholder counts are checked by `scripts/check_localizations.py` (also run by `build_app.sh` when Python 3 is available).
 
-- 只覆盖经过审核的内置路径，不做应用残留、全盘大文件、浏览器历史或系统日志的清理。
-- 不做自动清理、后台常驻或定时任务。
-- 不进行废纸篓清倒（保留给用户做最终判断）。
-- 项目在 Apple Silicon 上构建和验证；Intel Mac 需要自行重新构建。
-- 本地 ad-hoc 签名没有 Apple 公证；直接把构建好的 App 发给其他 Mac 时，首次打开可能需要在“系统设置 → 隐私与安全性”中允许，或右键“打开”。
+### Known limitations
 
-## 许可
+- Only the reviewed built-in paths are covered. The app does not hunt for app leftovers, large files, browser history, or system logs.
+- No automatic, background, or scheduled cleanup.
+- The app does not empty the Trash; that final decision stays with you.
+- The project is built and verified on Apple Silicon; Intel Macs need their own build.
+- The local build is ad-hoc signed, not notarized. When sending a built app to another Mac, the first launch may require allowing it in **System Settings → Privacy & Security**, or right-clicking and choosing Open.
 
-MIT License。详见 [LICENSE](LICENSE)。
+## License
 
-明盘不是 Apple 官方产品，与 Apple 无关。
+MIT License. See [LICENSE](LICENSE).
+
+MingDisk (明盘) is not affiliated with Apple.

@@ -57,8 +57,14 @@ public struct Cleaner {
                 succeeded.append(item)
             } catch {
                 let message = SizeCalculator.isPermissionError(error)
-                    ? "没有清理权限，可能需要在系统设置中授权。"
-                    : "清理失败：\(error.localizedDescription)"
+                    ? AppEnvironment.text(
+                        "没有清理权限，可能需要在系统设置中授权。",
+                        "No permission to clean. You may need to grant access in System Settings."
+                    )
+                    : AppEnvironment.text(
+                        "清理失败：\(error.localizedDescription)",
+                        "Cleanup failed: \(error.localizedDescription)"
+                    )
                 failed.append(
                     CleanupFailure(id: item.id, path: item.displayPath, message: message)
                 )

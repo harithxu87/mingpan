@@ -10,7 +10,7 @@ enum SidebarFilter: Hashable {
     var title: String {
         switch self {
         case .all:
-            return "总览"
+            return L10n.string("总览")
         case .category(let category):
             return category.title
         }
@@ -28,17 +28,17 @@ enum SidebarFilter: Hashable {
     var subtitle: String {
         switch self {
         case .all:
-            return "只清理白名单路径，每一项都写清楚原因。"
+            return L10n.string("只清理白名单路径，每一项都写清楚原因。")
         case .category(let category):
             switch category {
             case .caches:
-                return "可以重新生成的缓存与运行日志。"
+                return L10n.string("可以重新生成的缓存与运行日志。")
             case .developer:
-                return "编译、包管理、IDE 与模拟器产生的数据。"
+                return L10n.string("编译、包管理、IDE 与模拟器产生的数据。")
             case .protectedData:
-                return "你的备份与个人文件，只展示，不提供清理。"
+                return L10n.string("你的备份与个人文件，只展示，不提供清理。")
             case .system:
-                return "macOS 系统级路径，只解释，不清理。"
+                return L10n.string("macOS 系统级路径，只解释，不清理。")
             }
         }
     }
@@ -74,11 +74,7 @@ final class AppModel: ObservableObject {
     @Published var selectedIDs: Set<String> = []
     @Published var isScanning = false
     @Published var isCleaning = false
-    @Published var progress = ScanProgress(
-        completedRules: 0,
-        totalRules: Catalog.all.count,
-        currentRuleTitle: nil
-    )
+    @Published var progress: ScanProgress
     @Published var diskUsage: DiskUsage?
     @Published var lastScanDate: Date?
     @Published var banner: OutcomeBanner?
@@ -87,11 +83,19 @@ final class AppModel: ObservableObject {
 
     private var scanTask: Task<Void, Never>?
     private var scanGeneration = UUID()
+    private let rules: [CatalogRule]
     private let catalogOrder: [String: Int]
 
     init() {
+        let activeRules = Catalog.current
+        rules = activeRules
         catalogOrder = Dictionary(
-            uniqueKeysWithValues: Catalog.all.enumerated().map { ($0.element.id, $0.offset) }
+            uniqueKeysWithValues: activeRules.enumerated().map { ($0.element.id, $0.offset) }
+        )
+        progress = ScanProgress(
+            completedRules: 0,
+            totalRules: activeRules.count,
+            currentRuleTitle: nil
         )
         diskUsage = DiskInfo.usage(for: homeURL)
     }
@@ -159,16 +163,16 @@ final class AppModel: ObservableObject {
     }
 
     var pageTitle: String {
-        if !trimmedQuery.isEmpty { return "搜索结果" }
+        if !trimmedQuery.isEmpty { return L10n.string("搜索结果") }
         return filter.title
     }
 
     var pageSubtitle: String {
         if !trimmedQuery.isEmpty {
             if visibleResults.isEmpty {
-                return "没有找到与「\(trimmedQuery)」匹配的路径。"
+                return L10n.format("没有找到与「%@」匹配的路径。", trimmedQuery)
             }
-            return "在 \(visibleResults.count) 个路径中找到了匹配结果。"
+            return L10n.format("在 %d 个路径中找到了匹配结果。", visibleResults.count)
         }
         return filter.subtitle
     }
@@ -231,7 +235,7 @@ final class AppModel: ObservableObject {
 
         let generation = UUID()
         scanGeneration = generation
-        let rules = Catalog.all
+        let activeRules = rules
         let home = homeURL
 
         isScanning = true
@@ -239,7 +243,7 @@ final class AppModel: ObservableObject {
         selectedIDs = []
         progress = ScanProgress(
             completedRules: 0,
-            totalRules: rules.count,
+            totalRules: activeRules.count,
             currentRuleTitle: nil
         )
         if clearBanner {
@@ -252,7 +256,7 @@ final class AppModel: ObservableObject {
         scanTask = Task { [weak self] in
             guard let self else { return }
             let report = await ScanEngine(maxConcurrentRules: 4).scan(
-                rules: rules,
+                rules: activeRules,
                 home: home,
                 progress: { [weak self] progress in
                     await self?.receive(progress: progress, generation: generation)
@@ -369,14 +373,14 @@ final class AppModel: ObservableObject {
         activeSheet = nil
         isCleaning = true
         banner = nil
-        let rules = Catalog.all
+        let activeRules = rules
         let home = homeURL
 
         Task { [weak self] in
             let report = await Task.detached(priority: .userInitiated) {
                 Cleaner().clean(
                     items: items,
-                    rules: rules,
+                    rules: activeRules,
                     home: home,
                     disposition: mode
                 )
@@ -402,31 +406,43 @@ final class AppModel: ObservableObject {
         var parts: [String] = []
         if succeeded > 0 {
             if isTrash {
-                parts.append("已将 \(succeeded) 项（\(bytes)）移入废纸篓。空间会在清倒废纸篓后释放，请确认内容后手动清倒。")
+                parts.append(
+                    L10n.format(
+                        "已将 %d 项（%@）移入废纸篓。空间会在清倒废纸篓后释放，请确认内容后手动清倒。",
+                        succeeded,
+                        bytes
+                    )
+                )
             } else {
-                parts.append("已删除 \(succeeded) 项，立即释放 \(bytes)。")
+                parts.append(
+                    L10n.format("已删除 %d 项，立即释放 %@。", succeeded, bytes)
+                )
             }
         }
         if skipped > 0 {
-            parts.append("另有 \(skipped) 项在清理前已不存在，已跳过。")
+            parts.append(
+                L10n.format("另有 %d 项在清理前已不存在，已跳过。", skipped)
+            )
         }
         if failed > 0, let first = report.failed.first {
-            parts.append("\(failed) 项未清理：\(first.message)")
+            parts.append(
+                L10n.format("%d 项未清理：%@", failed, first.message)
+            )
         }
 
         let title: String
         let style: OutcomeBanner.Style
         if succeeded == 0 {
-            title = "清理未完成"
+            title = L10n.string("清理未完成")
             style = .warning
         } else if failed > 0 {
-            title = "部分清理完成"
+            title = L10n.string("部分清理完成")
             style = .warning
         } else if isTrash {
-            title = "已移入废纸篓"
+            title = L10n.string("已移入废纸篓")
             style = .success
         } else {
-            title = "已永久删除"
+            title = L10n.string("已永久删除")
             style = .success
         }
 
@@ -470,11 +486,11 @@ final class AppModel: ObservableObject {
         guard let url = URL(
             string: "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles"
         ) else {
-            errorMessage = "无法打开系统设置，请手动前往“系统设置 → 隐私与安全性 → 完全磁盘访问权限”。"
+            errorMessage = L10n.string("无法打开系统设置，请手动前往“系统设置 → 隐私与安全性 → 完全磁盘访问权限”。")
             return
         }
         if !NSWorkspace.shared.open(url) {
-            errorMessage = "无法打开系统设置，请手动前往“系统设置 → 隐私与安全性 → 完全磁盘访问权限”。"
+            errorMessage = L10n.string("无法打开系统设置，请手动前往“系统设置 → 隐私与安全性 → 完全磁盘访问权限”。")
         }
     }
 

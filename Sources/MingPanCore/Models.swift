@@ -9,15 +9,33 @@ public enum CleanupCategory: String, CaseIterable, Identifiable, Codable, Sendab
     public var id: String { rawValue }
 
     public var title: String {
-        switch self {
-        case .caches:
-            return "缓存与日志"
-        case .developer:
-            return "开发工具"
-        case .protectedData:
-            return "备份与用户文件"
-        case .system:
-            return "系统路径"
+        title(for: AppEnvironment.language)
+    }
+
+    public func title(for language: AppLanguage) -> String {
+        switch language {
+        case .english:
+            switch self {
+            case .caches:
+                return "Caches & Logs"
+            case .developer:
+                return "Developer Tools"
+            case .protectedData:
+                return "Backups & Files"
+            case .system:
+                return "System Paths"
+            }
+        case .chinese:
+            switch self {
+            case .caches:
+                return "缓存与日志"
+            case .developer:
+                return "开发工具"
+            case .protectedData:
+                return "备份与用户文件"
+            case .system:
+                return "系统路径"
+            }
         }
     }
 
@@ -41,24 +59,56 @@ public enum RiskLevel: String, Codable, Sendable {
     case reference
 
     public var label: String {
-        switch self {
-        case .safe:
-            return "可安全清理"
-        case .caution:
-            return "需确认"
-        case .reference:
-            return "仅供了解"
+        label(for: AppEnvironment.language)
+    }
+
+    public func label(for language: AppLanguage) -> String {
+        switch language {
+        case .english:
+            switch self {
+            case .safe:
+                return "Safe to clean"
+            case .caution:
+                return "Needs review"
+            case .reference:
+                return "Reference only"
+            }
+        case .chinese:
+            switch self {
+            case .safe:
+                return "可安全清理"
+            case .caution:
+                return "需确认"
+            case .reference:
+                return "仅供了解"
+            }
         }
     }
 
     public var compactLabel: String {
-        switch self {
-        case .safe:
-            return "安全"
-        case .caution:
-            return "需确认"
-        case .reference:
-            return "只读"
+        compactLabel(for: AppEnvironment.language)
+    }
+
+    public func compactLabel(for language: AppLanguage) -> String {
+        switch language {
+        case .english:
+            switch self {
+            case .safe:
+                return "Safe"
+            case .caution:
+                return "Review"
+            case .reference:
+                return "Read-only"
+            }
+        case .chinese:
+            switch self {
+            case .safe:
+                return "安全"
+            case .caution:
+                return "需确认"
+            case .reference:
+                return "只读"
+            }
         }
     }
 

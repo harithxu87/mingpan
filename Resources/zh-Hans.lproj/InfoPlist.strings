@@ -1,0 +1,4 @@
+/* Chinese app metadata. */
+"CFBundleDisplayName" = "明盘";
+"CFBundleName" = "明盘";
+"NSDownloadsFolderUsageDescription" = "明盘只读取“下载”文件夹的大小和文件列表，用来说明它占用了多少空间；不会自动删除其中的文件。";

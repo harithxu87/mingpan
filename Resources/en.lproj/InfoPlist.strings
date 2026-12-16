@@ -1,0 +1,4 @@
+/* English app metadata. */
+"CFBundleDisplayName" = "MingDisk";
+"CFBundleName" = "MingDisk";
+"NSDownloadsFolderUsageDescription" = "MingDisk only reads the size and file list of your Downloads folder to explain its disk usage. It never deletes files there automatically.";

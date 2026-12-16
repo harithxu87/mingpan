@@ -34,12 +34,12 @@ struct RuleCardView: View {
             if !rule.isCleanable {
                 RiskCallout(
                     risk: .reference,
-                    text: "这条路径只提供说明，明盘不会清理它。"
+                    text: L10n.string("这条路径只提供说明，明盘不会清理它。")
                 )
             } else if result.displayedRisk == .caution {
                 RiskCallout(
                     risk: .caution,
-                    text: "标记为「需确认」：不会被一键选中，清理前需要再次确认。"
+                    text: L10n.string("标记为「需确认」：不会被一键选中，清理前需要再次确认。")
                 )
             }
 
@@ -94,7 +94,7 @@ struct RuleCardView: View {
                             .lineLimit(1)
                     }
                     .buttonStyle(.plain)
-                    .help("在访达中显示 \(rule.pathTemplate)")
+                    .help(L10n.format("在访达中显示 %@", rule.pathTemplate))
                 }
             }
 
@@ -118,32 +118,32 @@ struct RuleCardView: View {
     }
 
     private var detailText: String {
-        guard rule.isCleanable else { return "只读" }
+        guard rule.isCleanable else { return L10n.string("只读") }
         if rule.expandsChildren {
-            return items.isEmpty ? "—" : "\(items.count) 项"
+            return items.isEmpty ? "—" : L10n.format("%d 项", items.count)
         }
         if let item = items.first {
-            return "\(item.fileCount) 个文件"
+            return L10n.format("%d 个文件", item.fileCount)
         }
         return "—"
     }
 
     private var explanations: some View {
         VStack(alignment: .leading, spacing: 7) {
-            InfoRow(label: "作用", text: rule.purpose)
+            InfoRow(label: L10n.string("作用"), text: rule.purpose)
             InfoRow(
-                label: rule.isCleanable ? "为什么可以删" : "为什么不要直接删",
+                label: L10n.string(rule.isCleanable ? "为什么可以删" : "为什么不要直接删"),
                 text: rule.why,
                 labelColor: rule.isCleanable ? Theme.brand : Theme.caution
             )
             InfoRow(
-                label: rule.isCleanable ? "清理后" : "如果直接删除",
+                label: L10n.string(rule.isCleanable ? "清理后" : "如果直接删除"),
                 text: rule.impact,
                 labelColor: rule.isCleanable ? .secondary : Theme.caution
             )
             if let advice = rule.advice {
                 InfoRow(
-                    label: rule.isCleanable ? "提示" : "建议",
+                    label: L10n.string(rule.isCleanable ? "提示" : "建议"),
                     text: advice,
                     labelColor: rule.isCleanable ? .secondary : Theme.brand
                 )
@@ -173,7 +173,7 @@ struct RuleCardView: View {
                 }
             }
             if result.issues.count > 2 {
-                Text("还有 \(result.issues.count - 2) 条读取问题。")
+                Text(L10n.format("还有 %d 条读取问题。", result.issues.count - 2))
                     .font(.system(size: 11.5))
                     .foregroundStyle(.secondary)
             }
@@ -204,9 +204,11 @@ struct RuleCardView: View {
                             model.toggleSafeItems(in: result)
                         } label: {
                             Text(
-                                model.allSafeItemsSelected(in: result)
-                                    ? "取消安全项"
-                                    : "选中安全项"
+                                L10n.string(
+                                    model.allSafeItemsSelected(in: result)
+                                        ? "取消安全项"
+                                        : "选中安全项"
+                                )
                             )
                             .font(.system(size: 11, weight: .semibold))
                             .foregroundStyle(Theme.brand)
@@ -224,7 +226,7 @@ struct RuleCardView: View {
                 if items.count > visibleItemLimit {
                     HStack(spacing: 8) {
                         if !showsAllItems {
-                            Text("还有 \(hiddenItems.count) 项，共 \(ByteText.string(hiddenItems.reduce(0) { $0 + $1.bytes }))")
+                            Text(L10n.format("还有 %d 项，共 %@", hiddenItems.count, ByteText.string(hiddenItems.reduce(0) { $0 + $1.bytes })))
                                 .font(.system(size: 10.5))
                                 .foregroundStyle(.secondary)
                         }
@@ -232,7 +234,7 @@ struct RuleCardView: View {
                         Button {
                             showsAllItems.toggle()
                         } label: {
-                            Text(showsAllItems ? "收起" : "显示全部 \(items.count) 项")
+                            Text(showsAllItems ? L10n.string("收起") : L10n.format("显示全部 %d 项", items.count))
                                 .font(.system(size: 10.5, weight: .semibold))
                                 .foregroundStyle(Theme.brand)
                         }
@@ -323,7 +325,7 @@ private struct DirectSelectionRow: View {
 
             Spacer(minLength: 8)
 
-            Text("\(item.fileCount) 个文件")
+            Text(L10n.format("%d 个文件", item.fileCount))
                 .font(.system(size: 11.5))
                 .foregroundStyle(.secondary)
                 .monospacedDigit()
