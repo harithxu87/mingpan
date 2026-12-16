@@ -120,6 +120,7 @@ final class AppModel: ObservableObject {
     @Published var lastScanDate: Date?
     @Published var banner: OutcomeBanner?
     @Published var activeSheet: ActiveSheet?
+    @Published var permissionRefreshPending = false
     @Published var errorMessage: String?
 
     private var scanTask: Task<Void, Never>?
@@ -612,6 +613,7 @@ final class AppModel: ObservableObject {
             errorMessage = L10n.string("无法打开系统设置，请手动前往“系统设置 → 隐私与安全性 → 完全磁盘访问权限”。")
             return
         }
+        permissionRefreshPending = true
         if !NSWorkspace.shared.open(url) {
             errorMessage = L10n.string("无法打开系统设置，请手动前往“系统设置 → 隐私与安全性 → 完全磁盘访问权限”。")
         }

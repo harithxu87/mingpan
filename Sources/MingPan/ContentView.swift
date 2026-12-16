@@ -1,3 +1,4 @@
+import AppKit
 import MingPanCore
 import SwiftUI
 
@@ -32,6 +33,11 @@ struct ContentView: View {
             if newMode == .clean {
                 model.startScanIfNeeded()
             }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            guard model.permissionRefreshPending else { return }
+            model.permissionRefreshPending = false
+            model.startScan(clearBanner: false)
         }
         .sheet(item: $model.activeSheet) { sheet in
             switch sheet {

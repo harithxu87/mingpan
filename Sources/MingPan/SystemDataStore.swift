@@ -11,6 +11,7 @@ final class SystemDataStore: ObservableObject {
     @Published var scanProgress: Double = 0
     @Published var adminFallbackPaths: [String] = []
     @Published var showsAdminFallbackPrompt = false
+    @Published var permissionRefreshPending = false
     @Published var errorMessage: String?
     @Published var successMessage: String?
 
@@ -31,6 +32,10 @@ final class SystemDataStore: ObservableObject {
         isLoading = true
         scanProgress = 0
         errorMessage = nil
+        if preselect == nil {
+            adminFallbackPaths = []
+            showsAdminFallbackPrompt = false
+        }
         let started = Date()
         let timer = Task { @MainActor [weak self] in
             while !Task.isCancelled {

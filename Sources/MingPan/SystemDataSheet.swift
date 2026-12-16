@@ -27,7 +27,8 @@ struct SystemDataSheet: View {
                         if let message = store.errorMessage {
                             RiskCallout(risk: .caution, text: message)
                         }
-                        if report.entries.contains(where: { $0.permissionDenied || $0.isIncomplete }) {
+                        if !store.isLoading,
+                           report.entries.contains(where: { $0.permissionDenied || $0.isIncomplete }) {
                             permissionReadBanner
                         }
                         leftoverSummary(report)
@@ -54,6 +55,11 @@ struct SystemDataSheet: View {
         .frame(width: 900, height: 740)
         .background(Theme.canvas)
         .task { await store.scanIfNeeded() }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            guard store.permissionRefreshPending else { return }
+            store.permissionRefreshPending = false
+            Task { await store.scan() }
+        }
         .sheet(isPresented: $showAerialSheet) {
             AerialAnalysisSheet()
         }
@@ -77,7 +83,7 @@ struct SystemDataSheet: View {
             }
             Button(L10n.string("去授权")) {
                 showCleanupSheet = false
-                model.openFullDiskAccessSettings()
+                openFullDiskAccess()
             }
             Button(L10n.string("取消"), role: .cancel) {}
         } message: {
@@ -418,7 +424,7 @@ struct SystemDataSheet: View {
             }
             Spacer(minLength: 8)
             Button {
-                model.openFullDiskAccessSettings()
+                openFullDiskAccess()
             } label: {
                 Text(L10n.string("去授权"))
                     .font(.system(size: 11, weight: .semibold))
@@ -471,7 +477,7 @@ struct SystemDataSheet: View {
             }
             Spacer(minLength: 8)
             Button {
-                model.openFullDiskAccessSettings()
+                openFullDiskAccess()
             } label: {
                 Text(L10n.string("去授权"))
                     .font(.system(size: 11.5, weight: .semibold))
@@ -566,6 +572,11 @@ struct SystemDataSheet: View {
             RoundedRectangle(cornerRadius: 12, style: .continuous)
                 .fill(Theme.brand.opacity(0.07))
         )
+    }
+
+    private func openFullDiskAccess() {
+        store.permissionRefreshPending = true
+        model.openFullDiskAccessSettings()
     }
 
     private var footer: some View {
