@@ -25,7 +25,7 @@ MingDisk is a local macOS disk toolkit that refuses to treat "large" as "safe to
 - **Recovery mode**: browse the Trash and restore a copy to a folder you choose, open Time Machine, and inspect local snapshots in Pro mode.
 - **Disks mode**: volume and physical-disk details, capacity, SMART/media-error counters, read-only `diskutil verifyVolume` checks in Pro mode, and a shortcut to Disk Utility for partitioning, repair, and First Aid.
 - Safe items can be selected with one click; items marked **Needs review** must be selected individually.
-- Search, category filters, disk usage summary, permission guidance, and post-cleanup feedback.
+- Search, category filters, and clickable **Safe / Needs review / Reference** summary cards for risk filtering; click the same card again to clear the risk filter. Disk usage summary, permission guidance, and post-cleanup feedback remain available.
 - A read-only command-line companion, `mingpan-cli`, which never deletes files.
 - In-app globe language switch with Follow System, Simplified Chinese, and English.
 - Fully offline: no network requests, analytics SDK, account system, or subscription.

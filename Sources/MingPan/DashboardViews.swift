@@ -70,19 +70,25 @@ struct SummaryStrip: View {
                 icon: "checkmark.seal.fill",
                 title: L10n.string("可安全清理"),
                 value: isLoading ? "—" : ByteText.string(model.safeBytes),
-                color: Theme.brand
+                color: Theme.brand,
+                isActive: model.riskFilter == .safe,
+                action: { model.toggleRiskFilter(.safe) }
             )
             SummaryPill(
                 icon: "exclamationmark.triangle.fill",
                 title: L10n.string("需确认"),
                 value: isLoading ? "—" : ByteText.string(model.cautionBytes),
-                color: Theme.caution
+                color: Theme.caution,
+                isActive: model.riskFilter == .caution,
+                action: { model.toggleRiskFilter(.caution) }
             )
             SummaryPill(
                 icon: "eye.fill",
                 title: L10n.string("仅供了解"),
                 value: isLoading ? "—" : ByteText.string(model.referenceBytes),
-                color: Theme.reference
+                color: Theme.reference,
+                isActive: model.riskFilter == .reference,
+                action: { model.toggleRiskFilter(.reference) }
             )
 
             Spacer(minLength: 8)

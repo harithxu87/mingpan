@@ -109,6 +109,17 @@ struct ContentView: View {
             if model.visibleResults.isEmpty {
                 if model.isInitialScanState {
                     InitialScanningView(progress: model.progress)
+                } else if let riskFilter = model.riskFilter, model.searchIsEmpty {
+                    EmptyStateView(
+                        icon: "line.3.horizontal.decrease.circle",
+                        title: L10n.string("当前筛选下没有内容"),
+                        message: L10n.format(
+                            "没有路径符合「%@」筛选。可以清除筛选后再试。",
+                            riskFilter.label
+                        ),
+                        actionTitle: L10n.string("清除筛选"),
+                        action: { model.clearRiskFilter() }
+                    )
                 } else if !model.searchIsEmpty {
                     EmptyStateView(
                         icon: "magnifyingglass",

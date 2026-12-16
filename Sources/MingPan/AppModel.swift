@@ -93,6 +93,7 @@ final class AppModel: ObservableObject {
         }
     }
     @Published var filter: SidebarFilter = .all
+    @Published var riskFilter: RiskLevel?
     @Published var searchText = ""
     @Published var results: [RuleScanResult] = []
     @Published var selectedIDs: Set<String> = []
@@ -195,6 +196,7 @@ final class AppModel: ObservableObject {
 
     var pageTitle: String {
         if !trimmedQuery.isEmpty { return L10n.string("搜索结果") }
+        if filter == .all, let riskFilter { return riskFilter.label }
         return filter.title
     }
 
@@ -205,6 +207,9 @@ final class AppModel: ObservableObject {
             }
             return L10n.format("在 %d 个路径中找到了匹配结果。", visibleResults.count)
         }
+        if let riskFilter {
+            return L10n.format("当前只显示「%@」的项目。再次点击上方卡片可取消筛选。", riskFilter.label)
+        }
         return filter.subtitle
     }
 
@@ -212,17 +217,29 @@ final class AppModel: ObservableObject {
         let query = trimmedQuery
         return results.compactMap { result in
             guard !result.isEmptyAndClean, passesFilter(result) else { return nil }
-            guard !query.isEmpty else { return result }
 
-            if matchesRule(result.rule, query: query) {
-                return result
+            let scopedResult: RuleScanResult
+            if let riskFilter {
+                let scopedItems = result.items.filter { $0.risk == riskFilter }
+                guard !scopedItems.isEmpty else { return nil }
+                scopedResult = scopedItems.count == result.items.count
+                    ? result
+                    : RuleScanResult(rule: result.rule, items: scopedItems, issues: result.issues)
+            } else {
+                scopedResult = result
             }
 
-            let matchingItems = result.items.filter { matchesItem($0, query: query) }
-            let matchingIssues = result.issues.filter { matchesIssue($0, query: query) }
+            guard !query.isEmpty else { return scopedResult }
+
+            if matchesRule(scopedResult.rule, query: query) {
+                return scopedResult
+            }
+
+            let matchingItems = scopedResult.items.filter { matchesItem($0, query: query) }
+            let matchingIssues = scopedResult.issues.filter { matchesIssue($0, query: query) }
             guard !matchingItems.isEmpty || !matchingIssues.isEmpty else { return nil }
             return RuleScanResult(
-                rule: result.rule,
+                rule: scopedResult.rule,
                 items: matchingItems,
                 issues: matchingIssues
             )
@@ -239,6 +256,14 @@ final class AppModel: ObservableObject {
 
     var searchIsEmpty: Bool {
         trimmedQuery.isEmpty
+    }
+
+    func toggleRiskFilter(_ risk: RiskLevel) {
+        riskFilter = riskFilter == risk ? nil : risk
+    }
+
+    func clearRiskFilter() {
+        riskFilter = nil
     }
 
     var totalRuleCount: Int {
