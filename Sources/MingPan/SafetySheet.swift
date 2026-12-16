@@ -1,0 +1,130 @@
+import AppKit
+import MingPanCore
+import SwiftUI
+
+struct SafetySheet: View {
+    @Environment(\.dismiss) private var dismiss
+
+    private var cleanableCount: Int {
+        Catalog.all.filter(\.isCleanable).count
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 18) {
+            HStack(alignment: .top, spacing: 12) {
+                Image(nsImage: NSApplication.shared.applicationIconImage)
+                    .resizable()
+                    .interpolation(.high)
+                    .frame(width: 44, height: 44)
+                    .accessibilityHidden(true)
+
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("明盘如何保护你的文件")
+                        .font(.system(size: 21, weight: .bold, design: .rounded))
+                    Text("内置 \(Catalog.all.count) 条路径说明，其中 \(cleanableCount) 条可以清理，其余只读。")
+                        .font(.system(size: 12.5))
+                        .foregroundStyle(.secondary)
+                }
+
+                Spacer(minLength: 8)
+
+                Button {
+                    dismiss()
+                } label: {
+                    Image(systemName: "xmark")
+                        .font(.system(size: 11, weight: .semibold))
+                        .foregroundStyle(.secondary)
+                        .padding(6)
+                }
+                .buttonStyle(.plain)
+                .keyboardShortcut(.cancelAction)
+                .help("关闭")
+                .accessibilityLabel("关闭")
+            }
+
+            VStack(alignment: .leading, spacing: 11) {
+                SafetyPoint(
+                    icon: "list.bullet.clipboard",
+                    title: "只清理白名单路径",
+                    detail: "清理目标来自内置路径词典，不能手动输入任意路径；清理前还会再次校验路径边界。"
+                )
+                SafetyPoint(
+                    icon: "trash",
+                    title: "默认进入废纸篓",
+                    detail: "移入废纸篓的文件可以恢复。永久删除不会经过废纸篓，需要你再次勾选确认。"
+                )
+                SafetyPoint(
+                    icon: "eye",
+                    title: "只读路径不提供删除入口",
+                    detail: "邮件、信息、本地备份、Docker 镜像、模拟器设备等只展示并解释，不会被自动清理。"
+                )
+                SafetyPoint(
+                    icon: "link.badge.plus",
+                    title: "不跟随符号链接",
+                    detail: "扫描会跳过符号链接；删除目录时不会顺着链接删除目录之外的文件。"
+                )
+                SafetyPoint(
+                    icon: "exclamationmark.triangle",
+                    title: "“可重新生成”不等于没有代价",
+                    detail: "使用「需确认」的路径可能带来重新下载、首次加载变慢或旧归档丢失等影响，卡片里都写了。"
+                )
+                SafetyPoint(
+                    icon: "lock.shield",
+                    title: "完全在本机完成",
+                    detail: "应用不发起网络请求、不包含统计 SDK、不需要账号。完全磁盘访问权限只用于读取受保护目录。"
+                )
+            }
+            .padding(14)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .fill(Theme.card)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .strokeBorder(Theme.hairline, lineWidth: 1)
+            )
+
+            HStack {
+                Text("不会自动清理、不会定时清理、不会清理废纸篓。")
+                    .font(.system(size: 10.5))
+                    .foregroundStyle(.secondary)
+                Spacer()
+                Button("知道了") {
+                    dismiss()
+                }
+                .buttonStyle(PrimaryButtonStyle())
+                .keyboardShortcut(.defaultAction)
+            }
+        }
+        .padding(24)
+        .frame(width: 610)
+        .background(Theme.canvas)
+    }
+}
+
+private struct SafetyPoint: View {
+    let icon: String
+    let title: String
+    let detail: String
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 10) {
+            Image(systemName: icon)
+                .font(.system(size: 12, weight: .semibold))
+                .foregroundStyle(Theme.brand)
+                .frame(width: 22, height: 22)
+                .background(Circle().fill(Theme.brand.opacity(0.1)))
+                .padding(.top, 1)
+
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                    .font(.system(size: 12.5, weight: .semibold))
+                Text(detail)
+                    .font(.system(size: 11.5))
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+}

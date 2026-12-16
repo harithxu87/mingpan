@@ -1,0 +1,6 @@
+.build/
+dist/
+.DS_Store
+cli-scan.txt
+cli-scan.err
+docs/screenshots/
