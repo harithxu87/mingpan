@@ -365,6 +365,7 @@
 "最终确认" = "Final confirmation";
 "最近完成：%@" = "Latest: %@";
 "有 %d 个路径未能正常移到废纸篓。选择已保留；可以授权完全磁盘访问权限后重试，或以管理员身份移动。" = "%d paths could not be moved to the Trash normally. Your selection was kept; grant Full Disk Access and retry, or move them as administrator.";
+"有 %d 项受 macOS 应用数据权限保护，未能正常移到废纸篓。可以以管理员身份移动，或授权完全磁盘访问权限后重试。" = "%d items are protected by macOS App Data permission and could not be moved to the Trash. Move them as administrator, or grant Full Disk Access and retry.";
 "有 %d 项未移动：%@" = "%d items were not moved: %@";
 "有 %d 项没有移动成功；请检查权限或文件是否仍在原位置。" = "%d item(s) could not be moved. Check permissions or whether the file is still present.";
 "未下载" = "Not downloaded";

@@ -10,6 +10,7 @@ final class SystemDataStore: ObservableObject {
     @Published var isCleaning = false
     @Published var scanProgress: Double = 0
     @Published var adminFallbackPaths: [String] = []
+    @Published var showsAdminFallbackPrompt = false
     @Published var errorMessage: String?
     @Published var successMessage: String?
 
@@ -70,6 +71,7 @@ final class SystemDataStore: ObservableObject {
         } else {
             selectedCandidateIDs = Set(fresh.safeLeftovers.map(\.id))
             adminFallbackPaths = []
+            showsAdminFallbackPrompt = false
         }
     }
 
@@ -138,6 +140,7 @@ final class SystemDataStore: ObservableObject {
         let permissionPaths = result.failures.filter(\.isPermission).map(\.path)
         await scan(preselect: failedIDs)
         adminFallbackPaths = permissionPaths
+        showsAdminFallbackPrompt = !permissionPaths.isEmpty
         if !result.succeededPaths.isEmpty {
             successMessage = L10n.format(
                 "已把 %d 个残留移动到废纸篓，约 %@。",
@@ -167,6 +170,7 @@ final class SystemDataStore: ObservableObject {
             return
         }
         let failedIDs = Set(selectedCandidates.map(\.id))
+        showsAdminFallbackPrompt = false
         isCleaning = true
         errorMessage = nil
         successMessage = nil

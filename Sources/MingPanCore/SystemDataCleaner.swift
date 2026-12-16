@@ -186,10 +186,7 @@ public struct SystemDataCleaner {
     public static func adminTrashCommand(paths: [String], home: URL) -> String? {
         let valid = paths.compactMap { raw -> String? in
             let target = URL(fileURLWithPath: raw).standardizedFileURL
-            guard isAllowedPath(target, home: home), !isSymbolicLink(target),
-                  FileManager.default.fileExists(atPath: target.path) else {
-                return nil
-            }
+            guard isAllowedPath(target, home: home) else { return nil }
             return target.path
         }
         guard !valid.isEmpty else { return nil }

@@ -27,9 +27,7 @@ struct SystemDataSheet: View {
                         if let message = store.errorMessage {
                             RiskCallout(risk: .caution, text: message)
                         }
-                        if store.canAdminTrash {
-                            adminFallbackBanner
-                        } else if report.entries.contains(where: { $0.permissionDenied || $0.isIncomplete }) {
+                        if report.entries.contains(where: { $0.permissionDenied || $0.isIncomplete }) {
                             permissionReadBanner
                         }
                         leftoverSummary(report)
@@ -44,6 +42,10 @@ struct SystemDataSheet: View {
                 Spacer(minLength: 0)
             } else {
                 loading
+            }
+
+            if store.canAdminTrash {
+                adminFallbackBanner
             }
 
             footer
@@ -68,6 +70,18 @@ struct SystemDataSheet: View {
                 },
                 onCancel: { showCleanupSheet = false }
             )
+        }
+        .alert(L10n.string("需要管理员权限"), isPresented: $store.showsAdminFallbackPrompt) {
+            Button(L10n.string("以管理员身份移到废纸篓")) {
+                Task { await store.adminTrashFailed() }
+            }
+            Button(L10n.string("去授权")) {
+                showCleanupSheet = false
+                model.openFullDiskAccessSettings()
+            }
+            Button(L10n.string("取消"), role: .cancel) {}
+        } message: {
+            Text(L10n.format("有 %d 项受 macOS 应用数据权限保护，未能正常移到废纸篓。可以以管理员身份移动，或授权完全磁盘访问权限后重试。", store.adminFallbackPaths.count))
         }
     }
 
