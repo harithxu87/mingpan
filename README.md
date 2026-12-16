@@ -27,6 +27,7 @@ MingDisk is a local macOS disk toolkit that refuses to treat "large" as "safe to
 - Safe items can be selected with one click; items marked **Needs review** must be selected individually.
 - Search, category filters, disk usage summary, permission guidance, and post-cleanup feedback.
 - A read-only command-line companion, `mingpan-cli`, which never deletes files.
+- In-app globe language switch with Follow System, Simplified Chinese, and English.
 - Fully offline: no network requests, analytics SDK, account system, or subscription.
 
 ## Modes and experience levels
@@ -131,13 +132,15 @@ Why is there no "find the biggest files on the whole disk" button? Because that 
 
 MingDisk follows the macOS app language by default. The English interface and app name are **MingDisk**; the Chinese interface and app name are **明盘**.
 
+You can also switch language inside the app: click the **globe button** at the bottom of the sidebar and choose **Follow System**, **简体中文**, or **English**. The choice is saved in the same per-app language preference that macOS uses and restarts MingDisk; **Follow System** removes that per-app override and falls back to the system language. Switching restarts the app and interrupts active scans, recovery, or cleanup, so wait for those operations to finish.
+
 To switch only this app:
 
 1. Open **System Settings → General → Language & Region**.
 2. Under **Applications**, click `+` and choose **MingDisk** (or **明盘** in Chinese).
 3. Choose **English** or **简体中文**, then relaunch the app.
 
-For testing, you can also launch with `-AppleLanguages '(en)'`. The CLI accepts `--lang en` or `--lang zh-Hans`; without it, it follows the system language.
+For testing, you can also launch with `-AppleLanguages '(en)'`. The in-app choice and **System Settings → Language & Region → Applications** edit the same per-app preference; **Follow System** removes it. The CLI accepts `--lang en` or `--lang zh-Hans`; without it, it follows the system language.
 
 ## Development and build
 

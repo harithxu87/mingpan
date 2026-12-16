@@ -25,6 +25,7 @@
 "不能被放弃的权利" = "Rights that cannot be waived";
 "不跟随符号链接" = "Symbolic links are not followed";
 "专业" = "Pro";
+"中文" = "中文";
 "为什么不要直接删" = "Why not delete";
 "为什么可以删" = "Why it's safe";
 "仅供了解" = "Reference only";
@@ -53,6 +54,8 @@
 "出错了" = "Something went wrong";
 "分区、修复和 First Aid 在磁盘工具中完成" = "Partitioning, repair, and First Aid are done in Disk Utility";
 "切换到专业模式可查看全部系统卷、设备标识和卷检查。" = "Switch to Pro mode to see all system volumes, device IDs, and volume checks.";
+"切换语言" = "Switch language";
+"切换语言会重新启动应用。正在进行的扫描、恢复或清理会中断，请等待操作完成后再切换。" = "Changing the language restarts the app. Active scans, recovery, or cleanup will be interrupted; wait for them to finish before switching.";
 "刷新" = "Refresh";
 "勾选项目，或使用上方的“选中全部安全项”。" = "Select items, or use “Select all safe items” above.";
 "卷" = "Volumes";
@@ -279,11 +282,13 @@
 "编译、包管理、IDE 与模拟器产生的数据。" = "Data from builds, package managers, IDEs, and simulators.";
 "若要看邮件、信息、iOS 备份等目录的大小，请把「明盘」加入“完全磁盘访问权限”，然后重新扫描。缓存清理不受影响。" = "To see the size of Mail, Messages, iOS backups, and other protected folders, add “MingDisk” to Full Disk Access, then rescan. Cache cleanup is unaffected.";
 "设备：%@" = "Device: %@";
+"语言" = "Language";
 "误删文件" = "Deleted files";
 "请逐项核对路径，不要删除不认识的系统文件。" = "Review each path; do not delete system files you do not recognize.";
 "读取中…" = "Reading…";
 "责任限制" = "Limitation of liability";
 "资料" = "Source";
+"跟随系统" = "Follow System";
 "路径" = "Path";
 "跳过 %d 个不可读目录" = "Skipped %d unreadable folders";
 "还有 %d 个快照。" = "%d more snapshot(s).";
@@ -314,6 +319,7 @@
 "部分子项无法完整读取，显示的大小可能偏小。" = "Some content could not be read completely; the reported size may be too small.";
 "部分清理完成" = "Cleanup partly completed";
 "部分目录不可读" = "Some folders are unreadable";
+"重启并切换" = "Restart and switch";
 "重新扫描" = "Rescan";
 "重新扫描所有已收录路径（⌘R）" = "Rescan every catalog path (⌘R)";
 "需确认" = "Needs review";

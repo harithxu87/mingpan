@@ -4,6 +4,8 @@ import SwiftUI
 
 struct SidebarView: View {
     @EnvironmentObject private var model: AppModel
+    @State private var pendingLanguage: LanguagePreference?
+    @State private var showsLanguageConfirmation = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -199,9 +201,15 @@ struct SidebarView: View {
 
     private var footer: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Label("扫描只在本机进行，不上传", systemImage: "lock.shield")
-                .font(.system(size: 10.5))
-                .foregroundStyle(.secondary)
+            HStack(spacing: 4) {
+                Label("扫描只在本机进行，不上传", systemImage: "lock.shield")
+                    .font(.system(size: 10.5))
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                Spacer(minLength: 4)
+                languageMenu
+            }
             Button {
                 model.activeSheet = .safety
             } label: {
@@ -223,6 +231,75 @@ struct SidebarView: View {
             .help(L10n.string("查看免责声明"))
         }
         .padding(.horizontal, 8)
+        .alert(L10n.string("切换语言"), isPresented: $showsLanguageConfirmation) {
+            Button(L10n.string("取消"), role: .cancel) {
+                pendingLanguage = nil
+            }
+            Button(L10n.string("重启并切换")) {
+                if let pendingLanguage {
+                    LanguageManager.apply(pendingLanguage)
+                }
+                self.pendingLanguage = nil
+            }
+            .keyboardShortcut(.defaultAction)
+        } message: {
+            Text(L10n.string("切换语言会重新启动应用。正在进行的扫描、恢复或清理会中断，请等待操作完成后再切换。"))
+        }
+    }
+
+    private var languageMenu: some View {
+        Menu {
+            Button {
+                requestLanguageChange(.system)
+            } label: {
+                Text(menuTitle(for: .system))
+            }
+
+            Divider()
+
+            Button {
+                requestLanguageChange(.chinese)
+            } label: {
+                Text(menuTitle(for: .chinese))
+            }
+
+            Button {
+                requestLanguageChange(.english)
+            } label: {
+                Text(menuTitle(for: .english))
+            }
+        } label: {
+            HStack(spacing: 3) {
+                Image(systemName: "globe")
+                    .font(.system(size: 11, weight: .semibold))
+                Text(LanguageManager.currentLanguage == .english ? "EN" : L10n.string("中文"))
+                    .font(.system(size: 10, weight: .semibold))
+            }
+            .foregroundStyle(Theme.brand)
+            .padding(.horizontal, 5)
+            .padding(.vertical, 3)
+            .background(
+                Capsule(style: .continuous)
+                    .fill(Theme.brand.opacity(0.08))
+            )
+            .contentShape(Rectangle())
+        }
+        .menuStyle(.borderlessButton)
+        .menuIndicator(.hidden)
+        .fixedSize()
+        .help(L10n.string("语言"))
+        .accessibilityLabel(L10n.string("语言"))
+    }
+
+    private func menuTitle(for preference: LanguagePreference) -> String {
+        let selected = LanguageManager.preference == preference
+        return selected ? "✓ \(preference.title)" : preference.title
+    }
+
+    private func requestLanguageChange(_ preference: LanguagePreference) {
+        guard preference != LanguageManager.preference else { return }
+        pendingLanguage = preference
+        showsLanguageConfirmation = true
     }
 }
 
