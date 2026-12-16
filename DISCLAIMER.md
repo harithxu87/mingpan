@@ -4,11 +4,11 @@
 
 Last updated: 2026-12-16
 
-MingDisk (明盘) is a free, open-source, local macOS disk utility for cleanup, recovery, Docker image analysis, and read-only disk inspection. MingDisk acts only after you review and confirm an operation. This disclaimer explains your responsibilities and limits the developer's liability to the extent permitted by law. It is not legal advice.
+MingDisk (明盘) is a free, open-source, local macOS disk utility for cleanup, recovery, Docker image analysis, dynamic wallpaper analysis, and read-only disk inspection. MingDisk acts only after you review and confirm an operation. This disclaimer explains your responsibilities and limits the developer's liability to the extent permitted by law. It is not legal advice.
 
 ## 1. Your responsibility for cleanup
 
-MingDisk provides scanning, cleanup, recovery, Docker image analysis, and read-only disk inspection. You choose the items, choose Trash or permanent deletion, and confirm the action. The Pro full-disk largest-files scan is outside the built-in catalog and requires another confirmation before moving items to the Trash. The Pro Docker image analysis calls the Docker CLI and removes images or containers you select; this does not use the Trash, and MingDisk cannot undo it. You must confirm that the images or containers are no longer needed and accept the related data-loss risk. Recovery only copies items to a folder you choose and does not guarantee that a file can be recovered. You use MingDisk at your own risk and are solely responsible for:
+MingDisk provides scanning, cleanup, recovery, Docker image analysis, dynamic wallpaper analysis, and read-only disk inspection. You choose the items, choose Trash or permanent deletion, and confirm the action. The Pro full-disk largest-files scan is outside the built-in catalog and requires another confirmation before moving items to the Trash. The Pro Docker image analysis calls the Docker CLI and removes images or containers you select; this does not use the Trash, and MingDisk cannot undo it. The Pro dynamic wallpaper tool can permanently remove selected downloaded Apple aerial `.mov` files with administrator privileges; this does not use the Trash, may affect the current wallpaper or shuffle, and macOS may download those assets again. It also lets you disable the `com.apple.idleassetsd` auto-download service with administrator privileges, which may affect downloading new dynamic wallpaper assets. You must confirm that the images or containers are no longer needed and accept the related data-loss risk. Recovery only copies items to a folder you choose and does not guarantee that a file can be recovered. You use MingDisk at your own risk and are solely responsible for:
 
 - reviewing the selected paths and their descriptions;
 - deciding whether the expected impact is acceptable;
@@ -44,11 +44,11 @@ By using MingDisk, you acknowledge that you have read and accept this disclaimer
 
 最后更新：2026-12-16
 
-明盘（MingDisk）是一款免费、开源、完全在本机运行的 macOS 磁盘工具，提供清理、恢复、Docker 镜像分析和只读磁盘检查。明盘只在你核对并确认操作后才会执行。本免责声明说明你的责任，并在法律允许的范围内限制开发者的责任。本文件不构成法律意见。
+明盘（MingDisk）是一款免费、开源、完全在本机运行的 macOS 磁盘工具，提供清理、恢复、Docker 镜像分析、动态壁纸分析和只读磁盘检查。明盘只在你核对并确认操作后才会执行。本免责声明说明你的责任，并在法律允许的范围内限制开发者的责任。本文件不构成法律意见。
 
 ### 1. 你对清理负责
 
-明盘提供扫描、清理、恢复、Docker 镜像分析和只读磁盘检查。清理哪些项目、选择移入废纸篓还是永久删除，以及是否确认执行，都由你决定。专业模式的全盘大文件扫描不受内置路径词典保护，把文件移入废纸篓前需要额外确认。专业模式的 Docker 镜像分析会调用 Docker 命令行并按你的选择移除镜像或容器；这不是移入废纸篓，明盘无法撤销。你需自行确认这些镜像或容器不再需要，并承担相应数据丢失风险。恢复只会把文件复制到你选择的文件夹，不保证能够成功恢复。你使用明盘的风险由你自行承担，并需要自行负责：
+明盘提供扫描、清理、恢复、Docker 镜像分析、动态壁纸分析和只读磁盘检查。清理哪些项目、选择移入废纸篓还是永久删除，以及是否确认执行，都由你决定。专业模式的全盘大文件扫描不受内置路径词典保护，把文件移入废纸篓前需要额外确认。专业模式的 Docker 镜像分析会调用 Docker 命令行并按你的选择移除镜像或容器；这不是移入废纸篓，明盘无法撤销。专业模式的动态壁纸工具会在管理员授权后永久删除选中的系统航拍视频（不进入废纸篓），并可禁用 com.apple.idleassetsd 自动下载服务；移除可能影响动态壁纸/轮播，macOS 也可能重新下载或重新启用服务。你需自行确认这些镜像或容器不再需要，并承担相应数据丢失风险。恢复只会把文件复制到你选择的文件夹，不保证能够成功恢复。你使用明盘的风险由你自行承担，并需要自行负责：
 
 - 核对所选的路径及其说明；
 - 判断清理后的影响是否可以接受；

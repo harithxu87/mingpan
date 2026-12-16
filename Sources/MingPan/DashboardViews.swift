@@ -43,6 +43,11 @@ struct HeaderView: View {
                     } label: {
                         Label(L10n.string("系统数据与卸载残留"), systemImage: "chart.pie")
                     }
+                    Button {
+                        model.activeSheet = .aerialWallpapers
+                    } label: {
+                        Label(L10n.string("动态壁纸与屏保"), systemImage: "photo.on.rectangle.angled")
+                    }
                     Divider()
                     Button {
                         model.openDiskUtility()

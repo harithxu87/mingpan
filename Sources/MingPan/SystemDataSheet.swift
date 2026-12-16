@@ -6,6 +6,7 @@ struct SystemDataSheet: View {
     @Environment(\.dismiss) private var dismiss
     @StateObject private var store = SystemDataStore()
     @State private var showsAllCandidates = false
+    @State private var showAerialSheet = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -38,6 +39,9 @@ struct SystemDataSheet: View {
         .frame(width: 900, height: 720)
         .background(Theme.canvas)
         .task { await store.scanIfNeeded() }
+        .sheet(isPresented: $showAerialSheet) {
+            AerialAnalysisSheet()
+        }
     }
 
     private var header: some View {
@@ -132,7 +136,11 @@ struct SystemDataSheet: View {
 
             VStack(spacing: 0) {
                 ForEach(Array(report.entries.enumerated()), id: \.element.id) { index, entry in
-                    SystemDataEntryRow(entry: entry, onReveal: { store.reveal(entry.path) })
+                    SystemDataEntryRow(
+                        entry: entry,
+                        onReveal: { store.reveal(entry.path) },
+                        onSpecial: entry.kind == .systemAssets ? { showAerialSheet = true } : nil
+                    )
                     if index < report.entries.count - 1 {
                         Hairline()
                             .padding(.horizontal, 14)
@@ -263,6 +271,7 @@ struct SystemDataSheet: View {
 private struct SystemDataEntryRow: View {
     let entry: SystemDataEntry
     let onReveal: () -> Void
+    var onSpecial: (() -> Void)? = nil
 
     private var presentation: (title: String, icon: String, note: String) {
         switch entry.kind {
@@ -375,6 +384,16 @@ private struct SystemDataEntryRow: View {
                         .foregroundStyle(Theme.brand)
                 }
                 .buttonStyle(.plain)
+                if let onSpecial {
+                    Button {
+                        onSpecial()
+                    } label: {
+                        Text(L10n.string("动态壁纸专项"))
+                            .font(.system(size: 10.5, weight: .medium))
+                            .foregroundStyle(Theme.brand)
+                    }
+                    .buttonStyle(.plain)
+                }
             }
         }
         .padding(.horizontal, 14)

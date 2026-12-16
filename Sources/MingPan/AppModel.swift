@@ -52,6 +52,7 @@ enum ActiveSheet: Identifiable {
     case largestFiles
     case dockerAnalysis
     case systemData
+    case aerialWallpapers
 
     var id: String {
         switch self {
@@ -69,6 +70,8 @@ enum ActiveSheet: Identifiable {
             return "docker-analysis"
         case .systemData:
             return "system-data"
+        case .aerialWallpapers:
+            return "aerial-wallpapers"
         }
     }
 }

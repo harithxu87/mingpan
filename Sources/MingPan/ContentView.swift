@@ -51,6 +51,8 @@ struct ContentView: View {
                 DockerAnalysisSheet()
             case .systemData:
                 SystemDataSheet()
+            case .aerialWallpapers:
+                AerialAnalysisSheet()
             }
         }
         .alert(

@@ -22,6 +22,7 @@ MingDisk is a local macOS disk toolkit that refuses to treat "large" as "safe to
 - **Move to Trash** by default; permanent deletion requires an extra confirmation checkbox.
 - **Explicit responsibility acknowledgement** before every cleanup: you must confirm that you reviewed the items, accept the Disclaimer, and take responsibility for the cleanup. The primary button stays disabled until it is checked.
 - **Pro full-disk largest-files scan**: read-only, clearly warned, and requires a separate acknowledgement before results are shown. Moving any result to the Trash requires a second warning and checkbox; results are never permanently deleted.
+- **Pro dynamic wallpaper & screen saver analysis**: previews downloaded Apple aerial assets, shows the current wallpaper and shuffle state, recommends keeping the current asset, lets you choose what to keep, and can remove unkept videos or disable the idleassetsd auto-download service with administrator privileges.
 - **Pro System Data & app-leftover analysis**: read-only view of known System Data contributors and candidate leftovers from uninstalled apps, matched against installed app bundle identifiers. Nothing is deleted from this view; candidates must be verified in Finder.
 - **Pro Docker analysis**: inspect the Docker.raw disk image size, Docker space usage, local images (tags, IDs, sizes, age, and referencing containers), and containers (state, image, size). Image and container removal runs through Docker only after an item-specific warning and checkbox; images still used by containers must be freed first. Docker.raw itself is never deleted.
 - **Recovery mode**: browse the Trash and restore a copy to a folder you choose, open Time Machine, and inspect local snapshots in Pro mode.
@@ -40,7 +41,7 @@ Choose a mode in the sidebar:
 - **Recovery** — recover deleted items from the Trash, open Time Machine, and inspect local snapshots. Recovery only copies; it never empties the Trash.
 - **Disks** — read-only volume and physical-disk information, SMART health, media-error counters, and a read-only file-system check. Partitioning, repair, and First Aid are performed in Disk Utility.
 
-**Novice** is the conservative default. It hides the full-disk scan, Docker analysis, the Pro tools menu, volume checks, snapshot details, and deep-recovery notes. **Pro** shows those advanced tools — including Docker analysis, System Data/app-leftover analysis, and the Pro tools menu — while keeping the same warnings and separate confirmations. You can switch at any time in the sidebar; the choice is remembered.
+**Novice** is the conservative default. It hides the full-disk scan, Docker analysis, the Pro tools menu, volume checks, snapshot details, and deep-recovery notes. **Pro** shows those advanced tools — including Docker analysis, System Data/app-leftover analysis, dynamic wallpaper analysis, and the Pro tools menu — while keeping the same warnings and separate confirmations. You can switch at any time in the sidebar; the choice is remembered.
 
 ## How to use
 
@@ -68,6 +69,14 @@ In **Pro** mode, **Largest files** opens a read-only scan of the startup disk's 
 The **Pro tools** menu opens **System Data & app leftovers**. The system’s “System Data” category is not one folder, so this view decomposes known large contributors: user Library caches, Application Support, Containers, Group Containers, Logs, Developer data, `/Library/Application Support/com.apple.idleassetsd` (dynamic wallpaper/screen-saver assets), system caches/logs, and Docker.raw. It also compares bundle-ID-shaped entries in user Library locations with installed apps to surface possible leftovers. The default view emphasizes containers, shared containers, and app scripts; an option shows all candidates, including smaller caches, preferences, and saved state.
 
 This is diagnostic and read-only. A candidate only means no installed app bundle ID matched; helpers, plug-ins, CLI tools, and shared components can be false positives. The view does not delete anything and does not claim to reproduce macOS Storage categories exactly.
+
+### Advanced: Dynamic wallpapers and screen savers
+
+The **Pro tools** menu opens **Dynamic wallpapers & screen savers**. It reads `entries.json`, the localized `TVIdleScreenStrings.bundle`, local preview JPGs, downloaded UUID `.mov` files, the current wallpaper URL, and shuffle state. Each downloaded asset shows its preview, localized name, category, size, and current/removable state.
+
+The current wallpaper is always kept and excluded from removal. The default selection keeps all downloaded assets; **Use recommendation** keeps only the current wallpaper, and you can toggle individual assets. Removing unkept videos permanently deletes only UUID-named `.mov` files from the system dynamic wallpaper directory, does not use the Trash, and requires an administrator password. These videos are Apple-served assets; macOS may download them again unless auto-download is disabled, and macOS updates may re-enable the service.
+
+**Disable auto-download** uses the system launchd service `com.apple.idleassetsd` and requires administrator privileges. It stops future downloads/refreshes and may affect downloading new aerial assets in System Settings; existing videos continue to work. **Restore auto-download** re-enables and starts the service. The interface never removes the current wallpaper, and only accepts existing UUID-named video files under the known dynamic wallpaper directory.
 
 ### Advanced: Docker image analysis
 
@@ -103,6 +112,7 @@ The app is ad-hoc signed. Rebuilding, moving, or replacing it can make macOS ask
 - **Symbolic links are not followed.** Scans skip links, and deleting a folder never follows links to files outside it.
 - **No cleanup option for read-only catalog paths.** Mail, Messages, local backups, Docker.raw, simulator devices, Steam game data, and `~/Downloads` are explained and recommended against deletion. The separate Pro Docker analysis can remove Docker-managed images and containers through Docker's CLI after explicit confirmation; it never deletes Docker.raw directly.
 - **Routine cleanup leaves system paths untouched.** `/Library/Caches`, `/System/Library/Caches`, and `/private/var/vm` are reference-only there. The Pro full-disk scan excludes `/private/var/vm` and the separate system volume, but it can still list files under `/Library` and other system data; every move still needs the second confirmation.
+- **Dynamic wallpaper removal is a separate, explicit exception.** The Pro dynamic wallpaper tool can permanently remove selected aerial `.mov` files after an additional understanding checkbox and administrator prompt. It never removes the current wallpaper, never removes previews or system databases, and cannot guarantee macOS will not download the assets again.
 - **Docker removal is Docker-managed.** Docker.raw remains reference-only. Only images and containers you explicitly confirm are passed to Docker for removal; this is not a Trash operation and MingDisk cannot undo it.
 - **Recovery is copy-based.** Trash recovery copies to a folder you choose and leaves the original in the Trash. Disk checks are read-only. No operation empties the Trash automatically.
 - **Fully offline.** No network requests, analytics SDK, account, or auto-update page. The app may open official websites or the PhotoRec guide in your browser when you click those links.
@@ -168,7 +178,7 @@ The repository does not include prebuilt binaries. Requirements: macOS 14+, Swif
 git clone https://github.com/harithxu87/mingpan.git
 cd mingpan
 
-# Run 64 tests
+# Run 66 tests
 swift test
 
 # Check English/Chinese UI string coverage and format placeholders
@@ -204,7 +214,7 @@ REGENERATE_ICON=1 ./scripts/build_app.sh
 Sources/MingPanCore/        scanning, cleanup, path catalog, guards (no UI dependency)
 Sources/MingPan/            SwiftUI views, state, localization, confirmation flow
 Sources/MingPanCLI/         read-only scan CLI
-Tests/MingPanCoreTests/     64 Swift Testing tests
+Tests/MingPanCoreTests/     66 Swift Testing tests
 Resources/                  Info.plist, icons, en.lproj, zh-Hans.lproj
 scripts/                    build, install, icon generation
 docs/design.md              design and safety decisions
@@ -224,11 +234,13 @@ The repository, bundle identifier, and executable target retain the original `mi
 - Largest-file scanner sorts by size, skips symlinks, honors excluded directories and cancellation, and never deletes. Recovery tests cover Trash scanning, copy restoration with conflict names, and invalid destinations. Disk tests read the real `diskutil` inventory and verify the read-only verify command shape.
 - Docker tests cover size parsing, sample Docker JSON output, image/container reference mapping, the CLI override, Docker.raw size reading, daemon-unavailable errors, and exact image/container removal command shapes.
 - System Data tests cover leftover aggregation by bundle ID, helper/system exclusion, candidate filters, and breakdown entries.
+- Dynamic wallpaper tests cover localized names/categories, current/shuffle detection, preview and video mapping, allocated-size accounting, UUID-only removal paths, and admin command generation.
 
 ### Known limitations
 
 - Routine cleanup covers only the reviewed built-in catalog. The Pro full-disk scan is read-only, covers the startup disk's writable data volume only, and does not identify app leftovers or browser history.
 - System Data analysis is heuristic and measures known paths, not every byte of the macOS Storage category. It cannot prove a leftover is safe to delete and can produce false positives; it is read-only by design.
+- Dynamic wallpaper removal only deletes selected video files, not entries, previews, or the SQLite database. macOS may re-download them; disabling `idleassetsd` requires administrator privileges and may affect downloading new aerial assets. A macOS update can re-enable the service.
 - Docker analysis requires Docker Desktop and a running Docker daemon. It reads Docker.raw from the standard path and can show the file size even when Docker is stopped; a custom disk-image location is detected only if it matches a known path. Volume and build-cache data is summarized but not removed. Docker controls internal reclamation, so Docker.raw may not shrink immediately.
 - Raw recovery of files already removed from the Trash is not implemented. Recovery mode restores from Trash, Time Machine, and local snapshots; PhotoRec/testdisk is not bundled and is only offered as guidance.
 - No automatic, background, or scheduled cleanup.

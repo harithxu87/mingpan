@@ -83,6 +83,19 @@ MingDisk（中文名：明盘）是一款免费、离线、无订阅的 macOS �
 3. 结果页允许逐项勾选；移入废纸篓前再次弹出确认并勾选；仅调用 `FileManager.trashItem`，不提供永久删除。
 4. 扫描、选择和移动都有明确的进度、取消入口和失败数量；文件移动前再次校验仍在扫描根内、仍是普通文件且不是符号链接。
 
+### 动态壁纸数据流
+
+1. 专业模式从「专业工具」菜单打开 `AerialAnalysisSheet`，读取 `com.apple.idleassetsd`：
+   - `Customer/entries.json`：素材 ID、名称 key、分类、预览 URL；
+   - `Customer/TVIdleScreenStrings.bundle/{en,zh_CN}.lproj/Localizable.nocache.strings`：本地化名称；
+   - `Customer/4KSDR240FPS/<UUID>.mov`：实际视频，按实际分配空间计大小；
+   - `snapshots/asset-preview-<UUID>.jpg`：本地预览；
+   - `com.apple.wallpaper.SystemWallpaperURL` 和 wallpaper Store Index：当前素材和轮播状态。
+2. 当前壁纸始终保留。默认保留全部已下载素材；“采用推荐”只保留当前壁纸。用户切换保留状态后，移除范围是“已下载、非当前、未保留”。
+3. 移除视频使用管理员权限执行 `rm`，只接受已知目录下存在的 UUID 视频，不进废纸篓。视频属于 Apple 可重新下载的系统素材；移除前提示先禁用自动下载。
+4. 自动更新通过 `launchctl disable/bootout` 和 `launchctl enable/kickstart` 控制 `system/com.apple.idleassetsd`，需要管理员权限；macOS 更新可能重新启用。
+5. 与 System Data 只读页不同，这是显式的高级管理页；不会删除当前壁纸、预览、entries 或 SQLite。
+
 ### 系统数据与卸载残留数据流
 
 1. 专业模式从「专业工具」菜单打开只读的 `SystemDataSheet`。
