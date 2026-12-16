@@ -99,6 +99,7 @@
 "可安全清理" = "Safe to clean";
 "可恢复 · 清倒废纸篓后释放空间" = "Recoverable · frees space after Trash is emptied";
 "可用 %@" = "Free %@";
+"可用容量按 Finder 和系统设置的口径计算，包含可清除空间。" = "Available capacity uses the same Finder/System Settings definition and includes purgeable space.";
 "启动 Docker Desktop 后重新检测，才能读取镜像、容器和可回收空间。当前仍可查看 Docker.raw 文件大小。" = "Start Docker Desktop and check again to read images, containers, and reclaimable space. The Docker.raw file size is still available now.";
 "启动磁盘" = "Startup disk";
 "固态" = "SSD";
@@ -145,6 +146,7 @@
 "已清空废纸篓的文件可能需要快照或专业工具。" = "Files already removed from the Trash may need snapshots or a professional tool.";
 "已用 %@" = "Used %@";
 "已用 %@ · 可用 %@" = "Used %@ · Free %@";
+"已用和可用容量按 Finder 和系统设置的口径计算，包含可清除空间。" = "Used and available capacity use the same Finder/System Settings definition and include purgeable space.";
 "已移入废纸篓" = "Moved to Trash";
 "已移入废纸篓：%d 项" = "Moved to Trash: %d item(s)";
 "已移除容器 %@。" = "Removed container %@.";

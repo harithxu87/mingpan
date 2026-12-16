@@ -474,6 +474,7 @@ private struct DiskUsageCard: View {
             RoundedRectangle(cornerRadius: 14, style: .continuous)
                 .strokeBorder(Theme.hairline, lineWidth: 1)
         )
+        .help(L10n.string("可用容量按 Finder 和系统设置的口径计算，包含可清除空间。"))
     }
 
     private var ring: some View {

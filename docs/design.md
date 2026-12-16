@@ -100,7 +100,7 @@ MingDisk（中文名：明盘）是一款免费、离线、无订阅的 macOS �
 
 ### 磁盘数据流
 
-1. `DiskService` 调用 `diskutil list -plist` / `diskutil info -plist` 解析卷和物理磁盘；结果只读展示。
+1. `DiskService` 调用 `diskutil list -plist` / `diskutil info -plist` 解析卷和物理磁盘；结果只读展示。侧栏“本机磁盘”和磁盘模式的启动磁盘容量使用 `volumeAvailableCapacityForImportantUsage`，与 Finder/系统设置的可用容量一致（包含可清除空间）；卷卡片保留各卷的实际已用空间。
 2. 专业模式可对卷运行 `diskutil verifyVolume`，输出只读显示；可取消。命令由固定可执行文件和参数数组启动，不经过 shell。
 3. 分区、修复和 First Aid 不在应用内直接执行，而是打开磁盘工具；SMART 和介质错误计数是健康提示，不等同于通用坏道表面扫描。
 

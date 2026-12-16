@@ -31,17 +31,21 @@ public enum DiskInfo {
         let target = url ?? FileManager.default.homeDirectoryForCurrentUser
         let keys: Set<URLResourceKey> = [
             .volumeTotalCapacityKey,
-            .volumeAvailableCapacityKey
+            .volumeAvailableCapacityKey,
+            .volumeAvailableCapacityForImportantUsageKey
         ]
         guard let values = try? target.resourceValues(forKeys: keys),
               let total = values.volumeTotalCapacity else {
             return nil
         }
 
-        // Use the ordinary available capacity so the figure stays close to Finder / diskutil.
-        // `volumeAvailableCapacityForImportantUsage` also counts purgeable space and can make a
-        // nearly full disk look much emptier than it is.
-        let free = values.volumeAvailableCapacity.map { Int64($0) } ?? 0
+        // Finder, System Settings Storage, and the Finder Info window use the
+        // important-usage available capacity, which includes purgeable space.
+        // The ordinary available value is only the immediately free space and
+        // makes "used" look much larger than the system reports.
+        let important = values.volumeAvailableCapacityForImportantUsage
+        let ordinary = values.volumeAvailableCapacity.map { Int64($0) }
+        let free = important ?? ordinary ?? 0
         return DiskUsage(totalBytes: Int64(total), freeBytes: free)
     }
 }

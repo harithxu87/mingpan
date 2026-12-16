@@ -166,6 +166,7 @@ struct DisksModeView: View {
             RoundedRectangle(cornerRadius: 15, style: .continuous)
                 .strokeBorder(Theme.hairline, lineWidth: 1)
         )
+        .help(L10n.string("已用和可用容量按 Finder 和系统设置的口径计算，包含可清除空间。"))
     }
 
     private var volumesSection: some View {

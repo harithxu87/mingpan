@@ -135,6 +135,7 @@ Why not delete Docker.raw? It holds every local Docker image, container, volume,
 ### How sizes are calculated
 
 - Sizes use the **allocated size** on disk as an approximation and are summed into cards and categories.
+- The sidebar's disk used/available figures and the Disks startup card use the same available-capacity definition as Finder and System Settings (`volumeAvailableCapacityForImportantUsage`), which includes purgeable space. Per-volume cards still show each APFS volume's actual used bytes.
 - APFS clones, hard links, and compression can make the totals differ from Finder or Disk Utility; the system's figure is authoritative.
 - Unreadable content is reported as a read issue, and the reported size may be too small.
 
