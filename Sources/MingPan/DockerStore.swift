@@ -179,7 +179,11 @@ final class DockerStore: ObservableObject {
             do {
                 switch target {
                 case .image(let image):
-                    _ = try await DockerService.removeImage(dockerCLI: cliPath, id: image.id)
+                    _ = try await DockerService.removeImage(
+                        dockerCLI: cliPath,
+                        id: image.id,
+                        tags: image.tags
+                    )
                     statusMessage = L10n.format("已移除镜像 %@。", image.displayName)
                 case .container(let container):
                     _ = try await DockerService.removeContainer(

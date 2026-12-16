@@ -51,7 +51,11 @@ struct DockerServiceTests {
         let imageID = "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
         let imageOutput = try await DockerService.removeImage(
             dockerCLI: fixture.cli.path,
-            id: imageID
+            id: imageID,
+            tags: [
+                "docker.1ms.run/langfuse/langfuse:4",
+                "docker.langfuse.com/langfuse/langfuse:4"
+            ]
         )
         let containerOutput = try await DockerService.removeContainer(
             dockerCLI: fixture.cli.path,
@@ -67,10 +71,28 @@ struct DockerServiceTests {
             .split(whereSeparator: \.isNewline)
             .map(String.init)
         #expect(lines == [
-            "image rm \(imageID)",
+            "image rm docker.1ms.run/langfuse/langfuse:4 docker.langfuse.com/langfuse/langfuse:4",
             "container stop cid1",
             "container rm cid1"
         ])
+    }
+
+    @Test("无标签镜像回退到镜像 ID")
+    func removesUntaggedImageByID() async throws {
+        let fixture = try makeFixture()
+        defer { TestSupport.remove(fixture.root) }
+
+        let imageID = "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        _ = try await DockerService.removeImage(
+            dockerCLI: fixture.cli.path,
+            id: imageID,
+            tags: ["<none>:<none>"]
+        )
+
+        let lines = try String(contentsOf: fixture.log, encoding: .utf8)
+            .split(whereSeparator: \.isNewline)
+            .map(String.init)
+        #expect(lines == ["image rm \(imageID)"])
     }
 
     @Test("Docker 守护进程未运行时返回明确错误")
@@ -149,7 +171,12 @@ struct DockerServiceTests {
               system) cat "$DIR/system.json" ;;
               image)
                 if [ "$2" = "ls" ]; then cat "$DIR/images.json"
-                elif [ "$2" = "rm" ]; then echo "image rm $3" >> "$LOG"; echo "Deleted: $3"
+                elif [ "$2" = "rm" ]; then
+                  printf 'image rm' >> "$LOG"
+                  shift 2
+                  for arg in "$@"; do printf ' %s' "$arg" >> "$LOG"; done
+                  echo >> "$LOG"
+                  echo "Deleted"
                 else echo "unexpected image $2" >&2; exit 1; fi ;;
               ps) cat "$DIR/containers.json" ;;
               inspect) printf 'cid1\\tsha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\\n' ;;

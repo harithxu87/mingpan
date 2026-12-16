@@ -159,7 +159,7 @@
 git clone https://github.com/harithxu87/mingpan.git
 cd mingpan
 
-# 运行 61 个测试
+# 运行 62 个测试
 swift test
 
 # 校验中英文界面字符串覆盖率和格式占位符
@@ -195,7 +195,7 @@ REGENERATE_ICON=1 ./scripts/build_app.sh
 Sources/MingPanCore/        扫描、清理、路径词典、路径守卫（无 UI 依赖）
 Sources/MingPan/            SwiftUI 界面、状态、本地化和确认流程
 Sources/MingPanCLI/         只读扫描命令行
-Tests/MingPanCoreTests/     61 个 Swift Testing 测试
+Tests/MingPanCoreTests/     62 个 Swift Testing 测试
 Resources/                  Info.plist、图标、en.lproj、zh-Hans.lproj
 scripts/                    构建、安装、图标生成
 docs/design.md              设计与安全决策

@@ -194,9 +194,20 @@ public enum DockerService {
         }.value
     }
 
-    public static func removeImage(dockerCLI: String, id: String) async throws -> String {
-        try await Task.detached(priority: .userInitiated) {
-            try runChecked(dockerCLI, ["image", "rm", id]).output
+    public static func removeImage(
+        dockerCLI: String,
+        id: String,
+        tags: [String] = []
+    ) async throws -> String {
+        // Docker refuses to delete an image by ID when it is referenced by
+        // multiple repositories/tags. Remove via every tag instead of using
+        // --force, so a mistargeted image can never be force-deleted.
+        let references = tags
+            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty && !$0.contains("<none>") }
+        let targets = references.isEmpty ? [id] : references
+        return try await Task.detached(priority: .userInitiated) {
+            try runChecked(dockerCLI, ["image", "rm"] + targets).output
         }.value
     }
 
