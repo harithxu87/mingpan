@@ -17,6 +17,7 @@
 
 - 内置经过审核的路径词典，覆盖缓存、日志、开发工具、备份和系统路径。
 - 每条路径展示：作用、可删原因、清理后影响、提示；只读路径改为展示为什么不能删。
+- 每个应用或缓存条目、每种应用专属路径卡片都带可点击的 **i** 图标。点击后打开应用资料窗口：开发者、软件用途、目录与软件的关系、从应用包读取的已安装版本、Bundle ID 和官网。
 - 默认移入废纸篓；永久删除必须在确认页额外勾选，二次确认。
 - 每次清理都必须勾选责任确认：确认已核对项目、接受免责声明，并对本次清理负责；未勾选时确认按钮不可用。
 - 可安全清理项可以一键选中；“需确认”项只能逐项勾选。
@@ -123,7 +124,7 @@
 git clone https://github.com/harithxu87/mingpan.git
 cd mingpan
 
-# 运行 35 个测试
+# 运行 45 个测试
 swift test
 
 # 校验中英文界面字符串覆盖率和格式占位符
@@ -159,7 +160,7 @@ REGENERATE_ICON=1 ./scripts/build_app.sh
 Sources/MingPanCore/        扫描、清理、路径词典、路径守卫（无 UI 依赖）
 Sources/MingPan/            SwiftUI 界面、状态、本地化和确认流程
 Sources/MingPanCLI/         只读扫描命令行
-Tests/MingPanCoreTests/     35 个 Swift Testing 测试
+Tests/MingPanCoreTests/     45 个 Swift Testing 测试
 Resources/                  Info.plist、图标、en.lproj、zh-Hans.lproj
 scripts/                    构建、安装、图标生成
 docs/design.md              设计与安全决策
@@ -175,12 +176,14 @@ DISCLAIMER.md               用户责任与责任限制声明（中英文）
 - `PathGuard` 拒绝越界、嵌套、只读规则、符号链接、主目录本身和用户主目录外的绝对路径。
 - 清理引擎区分废纸篓与永久删除；永久删除不调用废纸篓；拒绝伪造条目；删除目录时不会跟随内部链接。
 - 中英文词典结构一致；中英文界面字符串覆盖率和格式占位符由 `scripts/check_localizations.py` 校验（`build_app.sh` 在 Python 3 可用时也会运行它）。
+- 应用资料能把 LarkShell、Cursor/Trae 的 ShipIt 缓存、WorkBuddy 的 BundleMigration、Qoder、Codex、JetBrains 等常见名称对应到正确的开发者和版本；版本来自已安装应用元数据；未识别的缓存目录会标记为未验证，不会编造发布者或版本。
 
 ### 已知限制
 
 - 只覆盖经过审核的内置路径，不做应用残留、全盘大文件、浏览器历史或系统日志的清理。
 - 不做自动清理、后台常驻或定时任务。
 - 不进行废纸篓清倒（保留给用户做最终判断）。
+- 应用资料由内置资料库和本机已安装应用的元数据组成。长尾应用可能只显示“未验证”的元数据；版本是已安装应用的版本，不是缓存目录里的版本；应用更新后资料文字可能过期。
 - 项目在 Apple Silicon 上构建和验证；Intel Mac 需要自行重新构建。
 - 本地 ad-hoc 签名没有 Apple 公证；直接把构建好的 App 发给其他 Mac 时，首次打开可能需要在“系统设置 → 隐私与安全性”中允许，或右键“打开”。
 

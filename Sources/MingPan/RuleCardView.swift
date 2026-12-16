@@ -71,6 +71,12 @@ struct RuleCardView: View {
                         .font(.system(size: 16, weight: .semibold, design: .rounded))
                         .lineLimit(2)
                     RiskBadge(risk: risk)
+                    if AppProfileResolver.definition(forRuleID: rule.id) != nil {
+                        ProfileInfoButton(
+                            action: { model.showProfile(for: rule) },
+                            help: L10n.format("关于 %@", rule.title)
+                        )
+                    }
                 }
 
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
@@ -253,35 +259,42 @@ private struct ChildSelectionRow: View {
     @EnvironmentObject private var model: AppModel
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 8) {
-            Toggle(isOn: selectionBinding) {
-                VStack(alignment: .leading, spacing: 2) {
-                    HStack(spacing: 5) {
-                        Text(item.name)
-                            .font(.system(size: 13))
-                            .lineLimit(1)
-                            .truncationMode(.middle)
-                            .help(item.name)
-                        if item.risk == .caution {
-                            RiskBadge(risk: .caution, compact: true)
-                        }
-                        if item.isIncomplete {
-                            Image(systemName: "exclamationmark.triangle.fill")
-                                .font(.system(size: 9.5))
-                                .foregroundStyle(Theme.caution)
-                                .help("部分内容无法完整读取")
-                        }
-                    }
-                    Text(item.displayPath)
-                        .font(.system(size: 10.5, design: .monospaced))
-                        .foregroundStyle(.secondary)
+        HStack(alignment: .top, spacing: 8) {
+            Toggle("", isOn: selectionBinding)
+                .labelsHidden()
+                .toggleStyle(.checkbox)
+                .disabled(model.isBusy)
+                .accessibilityLabel(item.name)
+                .padding(.top, 1)
+
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(spacing: 5) {
+                    Text(item.name)
+                        .font(.system(size: 13))
                         .lineLimit(1)
                         .truncationMode(.middle)
-                        .help(item.displayPath)
+                        .help(item.name)
+                    ProfileInfoButton(
+                        action: { model.showProfile(for: item) },
+                        help: L10n.format("关于 %@", item.name)
+                    )
+                    if item.risk == .caution {
+                        RiskBadge(risk: .caution, compact: true)
+                    }
+                    if item.isIncomplete {
+                        Image(systemName: "exclamationmark.triangle.fill")
+                            .font(.system(size: 9.5))
+                            .foregroundStyle(Theme.caution)
+                            .help("部分内容无法完整读取")
+                    }
                 }
+                Text(item.displayPath)
+                    .font(.system(size: 10.5, design: .monospaced))
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+                    .help(item.displayPath)
             }
-            .toggleStyle(.checkbox)
-            .disabled(model.isBusy)
 
             Spacer(minLength: 8)
 

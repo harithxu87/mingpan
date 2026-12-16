@@ -44,6 +44,32 @@ struct InfoRow: View {
     }
 }
 
+/// A small clickable i badge used to open the app-profile window.
+struct ProfileInfoButton: View {
+    let action: () -> Void
+    let help: String
+
+    @State private var isHovering = false
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: "info.circle")
+                .font(.system(size: 12, weight: .semibold))
+                .foregroundStyle(isHovering ? Theme.brand : Color.secondary)
+                .frame(width: 18, height: 18)
+                .background(
+                    Circle()
+                        .fill(isHovering ? Theme.brand.opacity(0.11) : Color.clear)
+                )
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .onHover { isHovering = $0 }
+        .help(help)
+        .accessibilityLabel(help)
+    }
+}
+
 struct SummaryPill: View {
     let icon: String
     let title: String

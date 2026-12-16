@@ -44,12 +44,24 @@ enum SidebarFilter: Hashable {
     }
 }
 
-enum ActiveSheet: String, Identifiable {
+enum ActiveSheet: Identifiable {
     case cleanup
     case safety
     case disclaimer
+    case profile(ResolvedAppProfile)
 
-    var id: String { rawValue }
+    var id: String {
+        switch self {
+        case .cleanup:
+            return "cleanup"
+        case .safety:
+            return "safety"
+        case .disclaimer:
+            return "disclaimer"
+        case .profile(let profile):
+            return "profile::\(profile.id)"
+        }
+    }
 }
 
 struct OutcomeBanner: Identifiable {
@@ -99,6 +111,9 @@ final class AppModel: ObservableObject {
             currentRuleTitle: nil
         )
         diskUsage = DiskInfo.usage(for: homeURL)
+        Task.detached(priority: .utility) {
+            InstalledAppsIndex.shared.warmUp()
+        }
     }
 
     // MARK: - Derived state
@@ -250,7 +265,7 @@ final class AppModel: ObservableObject {
         if clearBanner {
             banner = nil
         }
-        if activeSheet == .cleanup {
+        if case .cleanup = activeSheet {
             activeSheet = nil
         }
         lastScanDate = nil
@@ -364,6 +379,30 @@ final class AppModel: ObservableObject {
     func requestCleanup() {
         guard !isBusy, !selectedItems.isEmpty else { return }
         activeSheet = .cleanup
+    }
+
+    // MARK: - App profiles
+
+    func showProfile(for item: CleanupItem) {
+        let rule = results.first { $0.rule.id == item.ruleID }?.rule
+        let profile = AppProfileResolver.resolve(
+            cacheName: item.name,
+            cachePath: item.displayPath,
+            rule: rule,
+            language: AppEnvironment.language
+        )
+        activeSheet = .profile(profile)
+    }
+
+    func showProfile(for rule: CatalogRule) {
+        let url = PathResolver.resolve(rule.pathTemplate, home: homeURL)
+        let profile = AppProfileResolver.resolve(
+            cacheName: url.lastPathComponent,
+            cachePath: rule.pathTemplate,
+            rule: rule,
+            language: AppEnvironment.language
+        )
+        activeSheet = .profile(profile)
     }
 
     func performCleanup(mode: CleanupDisposition) {

@@ -35,6 +35,8 @@ struct ContentView: View {
                 SafetySheet()
             case .disclaimer:
                 DisclaimerSheet()
+            case .profile(let profile):
+                ProfileSheet(profile: profile)
             }
         }
         .alert(

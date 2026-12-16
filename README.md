@@ -17,6 +17,7 @@ MingDisk is a macOS disk cleaner that refuses to treat "large" as "safe to delet
 
 - A reviewed path catalog covering caches, logs, developer tools, backups, and system paths.
 - Each path explains its purpose, why it can be deleted, its impact, and practical advice. Read-only paths explain why they should not be deleted.
+- Every app or cache row and app-specific path card has a clickable **i** button. It opens an app profile with the developer, what the software does, why this folder belongs to it, installed versions read from the app bundle, bundle identifiers, and official website.
 - **Move to Trash** by default; permanent deletion requires an extra confirmation checkbox.
 - **Explicit responsibility acknowledgement** before every cleanup: you must confirm that you reviewed the items, accept the Disclaimer, and take responsibility for the cleanup. The primary button stays disabled until it is checked.
 - Safe items can be selected with one click; items marked **Needs review** must be selected individually.
@@ -123,7 +124,7 @@ The repository does not include prebuilt binaries. Requirements: macOS 14+, Swif
 git clone https://github.com/harithxu87/mingpan.git
 cd mingpan
 
-# Run 35 tests
+# Run 45 tests
 swift test
 
 # Check English/Chinese UI string coverage and format placeholders
@@ -159,7 +160,7 @@ REGENERATE_ICON=1 ./scripts/build_app.sh
 Sources/MingPanCore/        scanning, cleanup, path catalog, guards (no UI dependency)
 Sources/MingPan/            SwiftUI views, state, localization, confirmation flow
 Sources/MingPanCLI/         read-only scan CLI
-Tests/MingPanCoreTests/     35 Swift Testing tests
+Tests/MingPanCoreTests/     45 Swift Testing tests
 Resources/                  Info.plist, icons, en.lproj, zh-Hans.lproj
 scripts/                    build, install, icon generation
 docs/design.md              design and safety decisions
@@ -175,12 +176,14 @@ The repository, bundle identifier, and executable target retain the original `mi
 - `PathGuard` rejects out-of-scope paths, nested paths, read-only rules, symlinks, the home directory itself, and absolute paths outside the home.
 - The cleaner distinguishes Trash from permanent deletion; permanent deletion never calls the Trash handler; crafted items are rejected; deleting a folder does not follow inner symlinks.
 - English and Chinese catalogs have the same rules. UI key coverage and placeholder counts are checked by `scripts/check_localizations.py` (also run by `build_app.sh` when Python 3 is available).
+- App profiles resolve LarkShell, Cursor/Trae ShipIt caches, WorkBuddy BundleMigration, Qoder, Codex, JetBrains and other common names to the right developer. Versions are taken from installed app metadata; unknown cache folders are marked as unverified instead of inventing a publisher or version.
 
 ### Known limitations
 
 - Only the reviewed built-in paths are covered. The app does not hunt for app leftovers, large files, browser history, or system logs.
 - No automatic, background, or scheduled cleanup.
 - The app does not empty the Trash; that final decision stays with you.
+- App profiles are a curated local catalog plus metadata from installed apps. Long-tail apps may only show the "unverified" metadata; versions are the installed app's version, not a version stored in the cache folder; profile text can become outdated after an app update.
 - The project is built and verified on Apple Silicon; Intel Macs need their own build.
 - The local build is ad-hoc signed, not notarized. When sending a built app to another Mac, the first launch may require allowing it in **System Settings → Privacy & Security**, or right-clicking and choosing Open.
 
