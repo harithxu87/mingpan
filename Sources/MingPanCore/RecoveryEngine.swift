@@ -9,6 +9,7 @@ public struct TrashItem: Identifiable, Sendable, Equatable {
     public let modifiedAt: Date?
     public let isDirectory: Bool
     public let isIncomplete: Bool
+    public let originalPath: String?
 
     public init(
         id: String,
@@ -18,7 +19,8 @@ public struct TrashItem: Identifiable, Sendable, Equatable {
         fileCount: Int,
         modifiedAt: Date?,
         isDirectory: Bool,
-        isIncomplete: Bool
+        isIncomplete: Bool,
+        originalPath: String? = nil
     ) {
         self.id = id
         self.name = name
@@ -28,6 +30,7 @@ public struct TrashItem: Identifiable, Sendable, Equatable {
         self.modifiedAt = modifiedAt
         self.isDirectory = isDirectory
         self.isIncomplete = isIncomplete
+        self.originalPath = originalPath
     }
 }
 
@@ -46,7 +49,11 @@ public struct RecoveryRestoreResult: Sendable, Equatable {
 public enum RecoveryError: Error, LocalizedError, Equatable {
     case sourceMissing
     case destinationNotDirectory
+    case destinationExists(String)
+    case originalLocationUnknown
     case copyFailed(String)
+    case moveFailed(String)
+    case deleteFailed(String)
 
     public var errorDescription: String? {
         switch self {
@@ -60,10 +67,30 @@ public enum RecoveryError: Error, LocalizedError, Equatable {
                 "请选择一个文件夹作为恢复位置。",
                 "Choose a folder as the restore destination."
             )
+        case .destinationExists(let path):
+            return AppEnvironment.text(
+                "原位置已有同名项目：\(path)",
+                "An item with the same name already exists at the original location: \(path)"
+            )
+        case .originalLocationUnknown:
+            return AppEnvironment.text(
+                "没有找到这个项目的原始位置；可以使用“恢复到…”选择文件夹。",
+                "No original location was recorded; use “Restore to…” to choose a folder."
+            )
         case .copyFailed(let message):
             return AppEnvironment.text(
                 "恢复失败：\(message)",
                 "Restore failed: \(message)"
+            )
+        case .moveFailed(let message):
+            return AppEnvironment.text(
+                "放回失败：\(message)",
+                "Put back failed: \(message)"
+            )
+        case .deleteFailed(let message):
+            return AppEnvironment.text(
+                "删除失败：\(message)",
+                "Delete failed: \(message)"
             )
         }
     }
@@ -129,6 +156,14 @@ public enum RecoveryEngine {
             return []
         }
 
+        let putBackURL = trashURL.appendingPathComponent(".DS_Store")
+        var putBack: [String: TrashPutBack] = [:]
+        if let data = try? Data(contentsOf: putBackURL) {
+            for record in DsStoreParser.putBackRecords(data: data) {
+                putBack[record.trashName] = record
+            }
+        }
+
         var items: [TrashItem] = []
         for url in urls {
             if Task.isCancelled { break }
@@ -149,7 +184,8 @@ public enum RecoveryEngine {
                     fileCount: measurement.fileCount,
                     modifiedAt: resourceValues?.contentModificationDate,
                     isDirectory: resourceValues?.isDirectory == true,
-                    isIncomplete: measurement.isIncomplete
+                    isIncomplete: measurement.isIncomplete,
+                    originalPath: putBack[url.lastPathComponent]?.originalPath
                 )
             )
         }
@@ -202,6 +238,87 @@ public enum RecoveryEngine {
             destination: destination,
             bytes: measurement.bytes
         )
+    }
+
+    /// Moves a Trash item back to the original location recorded in the
+    /// Finder's put-back metadata. It never overwrites an existing item.
+    public static func putBack(
+        item: TrashItem,
+        fileManager: FileManager = .default
+    ) throws -> RecoveryRestoreResult {
+        let source = item.url.standardizedFileURL
+        guard fileManager.fileExists(atPath: source.path) else {
+            throw RecoveryError.sourceMissing
+        }
+        guard let originalPath = item.originalPath, !originalPath.isEmpty else {
+            throw RecoveryError.originalLocationUnknown
+        }
+        let destination = URL(fileURLWithPath: originalPath).standardizedFileURL
+        guard fileManager.fileExists(atPath: destination.deletingLastPathComponent().path) else {
+            throw RecoveryError.originalLocationUnknown
+        }
+        guard !fileManager.fileExists(atPath: destination.path) else {
+            throw RecoveryError.destinationExists(destination.path)
+        }
+        do {
+            try fileManager.moveItem(at: source, to: destination)
+        } catch {
+            throw RecoveryError.moveFailed(error.localizedDescription)
+        }
+        return RecoveryRestoreResult(
+            source: source,
+            destination: destination,
+            bytes: item.bytes
+        )
+    }
+
+    public static func permanentlyDelete(
+        items: [TrashItem],
+        home: URL,
+        fileManager: FileManager = .default
+    ) throws -> Int {
+        let trashURL = home.appendingPathComponent(".Trash", isDirectory: true).standardizedFileURL
+        let trashPath = trashURL.path
+        var deleted = 0
+        for item in items {
+            let url = item.url.standardizedFileURL
+            guard url.deletingLastPathComponent().path == trashPath,
+                  url.lastPathComponent != ".DS_Store" else {
+                throw RecoveryError.deleteFailed(item.name)
+            }
+            guard fileManager.fileExists(atPath: url.path) else { continue }
+            do {
+                try fileManager.removeItem(at: url)
+                deleted += 1
+            } catch {
+                throw RecoveryError.deleteFailed(error.localizedDescription)
+            }
+        }
+        return deleted
+    }
+
+    public static func emptyTrash(
+        home: URL,
+        fileManager: FileManager = .default
+    ) throws -> Int {
+        let trashURL = home.appendingPathComponent(".Trash", isDirectory: true)
+        guard let children = try? fileManager.contentsOfDirectory(
+            at: trashURL,
+            includingPropertiesForKeys: nil,
+            options: []
+        ) else {
+            return 0
+        }
+        var deleted = 0
+        for child in children {
+            do {
+                try fileManager.removeItem(at: child)
+                deleted += 1
+            } catch {
+                throw RecoveryError.deleteFailed(error.localizedDescription)
+            }
+        }
+        return deleted
     }
 
     public static func localSnapshots(volume: String = "/") async -> [LocalSnapshot] {

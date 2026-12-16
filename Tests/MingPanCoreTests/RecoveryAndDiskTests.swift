@@ -58,6 +58,92 @@ struct RecoveryAndDiskTests {
         }
     }
 
+    @Test("从 .DS_Store 读取原始位置并可放回")
+    func putBackUsesFinderMetadata() async throws {
+        let home = try TestSupport.makeTemporaryHome()
+        defer { TestSupport.remove(home) }
+        try TestSupport.createDirectory(".Trash", in: home)
+        try TestSupport.writeFile(".Trash/report 2.pdf", bytes: 100, in: home)
+        let fixture = try #require(
+            Bundle.module.url(
+                forResource: "putback",
+                withExtension: "DS_Store",
+                subdirectory: "Fixtures"
+            )
+        )
+        try Data(contentsOf: fixture).write(to: home.appendingPathComponent(".Trash/.DS_Store"))
+
+        let item = try #require(
+            await RecoveryEngine.trashItems(home: home).first { $0.name == "report 2.pdf" }
+        )
+        #expect(item.originalPath == "/Users/4n6h4x0r/Documents/report.pdf")
+
+        let originalDirectory = home.appendingPathComponent("Documents", isDirectory: true)
+        try TestSupport.createDirectory("Documents", in: home)
+        let original = originalDirectory.appendingPathComponent("report.pdf")
+        let remapped = TrashItem(
+            id: item.id,
+            name: item.name,
+            url: item.url,
+            bytes: item.bytes,
+            fileCount: item.fileCount,
+            modifiedAt: item.modifiedAt,
+            isDirectory: item.isDirectory,
+            isIncomplete: item.isIncomplete,
+            originalPath: original.path
+        )
+        let result = try RecoveryEngine.putBack(item: remapped, fileManager: .default)
+        #expect(FileManager.default.fileExists(atPath: original.path))
+        #expect(!FileManager.default.fileExists(atPath: item.url.path))
+        #expect(result.destination.path == original.path)
+    }
+
+    @Test("放回不覆盖同名文件，缺少原位置时拒绝")
+    func putBackGuards() async throws {
+        let home = try TestSupport.makeTemporaryHome()
+        defer { TestSupport.remove(home) }
+        try TestSupport.createDirectory(".Trash", in: home)
+        try TestSupport.writeFile(".Trash/report.pdf", bytes: 100, in: home)
+        try TestSupport.writeFile("Documents/report.pdf", bytes: 50, in: home)
+        let item = try #require(await RecoveryEngine.trashItems(home: home).first)
+        let conflicting = TrashItem(
+            id: item.id,
+            name: item.name,
+            url: item.url,
+            bytes: item.bytes,
+            fileCount: item.fileCount,
+            modifiedAt: item.modifiedAt,
+            isDirectory: item.isDirectory,
+            isIncomplete: item.isIncomplete,
+            originalPath: home.appendingPathComponent("Documents/report.pdf").path
+        )
+        #expect(throws: RecoveryError.self) {
+            try RecoveryEngine.putBack(item: conflicting, fileManager: .default)
+        }
+        #expect(throws: RecoveryError.self) {
+            try RecoveryEngine.putBack(item: item, fileManager: .default)
+        }
+    }
+
+    @Test("指定删除和清空废纸篓")
+    func permanentDeleteAndEmpty() async throws {
+        let home = try TestSupport.makeTemporaryHome()
+        defer { TestSupport.remove(home) }
+        try TestSupport.createDirectory(".Trash", in: home)
+        try TestSupport.writeFile(".Trash/one.bin", bytes: 100, in: home)
+        try TestSupport.writeFile(".Trash/two.bin", bytes: 100, in: home)
+        let items = await RecoveryEngine.trashItems(home: home)
+        let one = try #require(items.first { $0.name == "one.bin" })
+        let deleted = try RecoveryEngine.permanentlyDelete(items: [one], home: home)
+        #expect(deleted == 1)
+        #expect(!FileManager.default.fileExists(atPath: one.url.path))
+        #expect(FileManager.default.fileExists(atPath: home.appendingPathComponent(".Trash/two.bin").path))
+
+        let emptied = try RecoveryEngine.emptyTrash(home: home)
+        #expect(emptied >= 1)
+        #expect(!FileManager.default.fileExists(atPath: home.appendingPathComponent(".Trash/two.bin").path))
+    }
+
     @Test("快照和时间机器输出解析")
     func snapshotAndTimeMachineParsing() {
         let snapshots = RecoveryEngine.parseLocalSnapshots(

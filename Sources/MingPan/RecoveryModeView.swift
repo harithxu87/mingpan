@@ -5,6 +5,7 @@ import SwiftUI
 struct RecoveryModeView: View {
     @EnvironmentObject private var model: AppModel
     @StateObject private var store = RecoveryStore()
+    @State private var trashConfirmation: TrashConfirmation?
 
     var body: some View {
         ZStack {
@@ -28,6 +29,24 @@ struct RecoveryModeView: View {
         }
         .task {
             await store.reload()
+        }
+        .sheet(item: $trashConfirmation) { kind in
+            RecoveryTrashConfirmSheet(
+                kind: kind,
+                items: kind == .deleteSelected ? store.selectedItems : store.items,
+                bytes: kind == .deleteSelected ? store.selectedBytes : store.totalBytes,
+                onConfirm: {
+                    trashConfirmation = nil
+                    Task {
+                        if kind == .deleteSelected {
+                            await store.permanentlyDeleteSelected()
+                        } else {
+                            await store.emptyTrash()
+                        }
+                    }
+                },
+                onCancel: { trashConfirmation = nil }
+            )
         }
     }
 
@@ -59,9 +78,9 @@ struct RecoveryModeView: View {
             .frame(width: 58, height: 58)
 
             VStack(alignment: .leading, spacing: 3) {
-                Text("恢复文件")
+                Text("废纸篓与恢复")
                     .font(.system(size: 28, weight: .bold, design: .rounded))
-                Text("先停止写入磁盘，再从废纸篓、时间机器和快照里找回。")
+                Text("放回、复制或清理废纸篓，也可以从时间机器和快照里找回。")
                     .font(.system(size: 12.5))
                     .foregroundStyle(.secondary)
             }
@@ -87,13 +106,13 @@ struct RecoveryModeView: View {
             )
             RecoveryHint(
                 icon: "doc.on.doc",
-                title: L10n.string("恢复只复制"),
-                detail: L10n.string("不会清空废纸篓，原文件仍然保留。")
+                title: L10n.string("放回与复制"),
+                detail: L10n.string("放回会移出废纸篓；复制会保留原文件。")
             )
             RecoveryHint(
                 icon: "clock.badge.exclamationmark",
-                title: L10n.string("清空后更难"),
-                detail: L10n.string("已清空废纸篓的文件可能需要快照或专业工具。")
+                title: L10n.string("永久删除不可恢复"),
+                detail: L10n.string("永久删除和清空废纸篓都不再经过废纸篓。")
             )
         }
     }
@@ -107,13 +126,20 @@ struct RecoveryModeView: View {
                 message: L10n.string("正在复制到所选文件夹…")
             )
         }
+        if store.isMutating {
+            RecoveryStatusBanner(
+                icon: "arrow.triangle.2.circlepath",
+                tint: Theme.recovery,
+                message: L10n.string("正在处理废纸篓…")
+            )
+        }
         if let message = store.statusMessage {
             RecoveryStatusBanner(
                 icon: "checkmark.circle.fill",
                 tint: Theme.recovery,
                 message: message,
-                actionTitle: L10n.string("在访达中显示"),
-                action: { store.revealRestored() }
+                actionTitle: store.lastRestored == nil ? nil : L10n.string("在访达中显示"),
+                action: store.lastRestored == nil ? nil : { store.revealRestored() }
             )
         }
         if let message = store.errorMessage {
@@ -144,6 +170,10 @@ struct RecoveryModeView: View {
                     .help(L10n.string("在访达中打开废纸篓"))
                 }
             )
+
+            if !store.items.isEmpty {
+                trashToolbar
+            }
 
             if store.isLoading && store.items.isEmpty {
                 recoveryCard {
@@ -179,7 +209,9 @@ struct RecoveryModeView: View {
                         ForEach(Array(store.items.enumerated()), id: \.element.id) { index, item in
                             TrashItemRow(
                                 item: item,
-                                isRestoring: store.isRestoring,
+                                isSelected: store.selectedIDs.contains(item.id),
+                                isBusy: store.isRestoring || store.isMutating,
+                                onToggle: { store.toggleSelection(item) },
                                 onRestore: { chooseDestination(for: item) },
                                 onReveal: { store.reveal(item) }
                             )
@@ -191,11 +223,60 @@ struct RecoveryModeView: View {
                 }
             }
 
-            Text(L10n.string("提示：在访达的废纸篓里用“放回原处”可以回到原始位置；这里的“恢复到…”会把副本复制到你选择的文件夹。"))
+            Text(L10n.string("提示：已记录原位置的项目可用「放回原位置」移回原目录；没有原位置记录或原位置已存在同名项目时，使用「恢复到…」选择文件夹。永久删除和清空废纸篓无法恢复。"))
                 .font(.system(size: 10.5))
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
+    }
+
+    private var trashToolbar: some View {
+        HStack(spacing: 8) {
+            Text(L10n.format("已选择 %d 项 · %@", store.selectedItems.count, ByteText.string(store.selectedBytes)))
+                .font(.system(size: 11.5, weight: .medium))
+                .foregroundStyle(.secondary)
+                .monospacedDigit()
+            Button(store.isAllSelected ? L10n.string("取消全选") : L10n.string("全选")) {
+                if store.isAllSelected {
+                    store.clearSelection()
+                } else {
+                    store.selectAll()
+                }
+            }
+            .buttonStyle(SecondaryButtonStyle())
+            Spacer(minLength: 8)
+            Button {
+                Task { await store.putBackSelected() }
+            } label: {
+                Label(L10n.string("放回原位置"), systemImage: "arrow.uturn.backward")
+            }
+            .buttonStyle(SecondaryButtonStyle())
+            .disabled(!store.canPutBackSelected || store.isMutating || store.isRestoring)
+            .help(L10n.string("把选中的项目移回 .DS_Store 记录的原始位置；同名项目不会被覆盖。"))
+            Button {
+                trashConfirmation = .deleteSelected
+            } label: {
+                Label(L10n.string("永久删除"), systemImage: "trash")
+            }
+            .buttonStyle(DangerButtonStyle())
+            .disabled(store.selectedItems.isEmpty || store.isMutating || store.isRestoring)
+            Button {
+                trashConfirmation = .empty
+            } label: {
+                Label(L10n.string("清空废纸篓"), systemImage: "trash.fill")
+            }
+            .buttonStyle(DangerButtonStyle())
+            .disabled(store.items.isEmpty || store.isMutating || store.isRestoring)
+        }
+        .padding(11)
+        .background(
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .fill(Theme.card)
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .strokeBorder(Theme.hairline, lineWidth: 1)
+        )
     }
 
     private var timeMachineSection: some View {
@@ -426,14 +507,31 @@ private struct RecoverySectionTitle<Actions: View>: View {
     }
 }
 
+private enum TrashConfirmation: String, Identifiable {
+    case deleteSelected
+    case empty
+
+    var id: String { rawValue }
+}
+
 private struct TrashItemRow: View {
     let item: TrashItem
-    let isRestoring: Bool
+    let isSelected: Bool
+    let isBusy: Bool
+    let onToggle: () -> Void
     let onRestore: () -> Void
     let onReveal: () -> Void
 
     var body: some View {
         HStack(alignment: .center, spacing: 11) {
+            Button(action: onToggle) {
+                Image(systemName: isSelected ? "checkmark.square.fill" : "square")
+                    .font(.system(size: 15, weight: .medium))
+                    .foregroundStyle(isSelected ? Theme.recovery : .secondary)
+            }
+            .buttonStyle(.plain)
+            .help(isSelected ? L10n.string("取消选择") : L10n.string("选择"))
+
             Image(nsImage: NSWorkspace.shared.icon(forFile: item.url.path))
                 .resizable()
                 .interpolation(.high)
@@ -450,6 +548,12 @@ private struct TrashItemRow: View {
                     .font(.system(size: 10.5))
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
+                Text(item.originalPath.map { L10n.format("原位置：%@", $0) } ?? L10n.string("原位置未记录"))
+                    .font(.system(size: 10, design: .monospaced))
+                    .foregroundStyle(.tertiary)
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+                    .help(item.originalPath ?? "")
             }
 
             Spacer(minLength: 8)
@@ -467,7 +571,7 @@ private struct TrashItemRow: View {
                 Label(L10n.string("恢复到…"), systemImage: "arrow.uturn.backward")
             }
             .buttonStyle(PrimaryButtonStyle(tint: Theme.recovery))
-            .disabled(isRestoring)
+            .disabled(isBusy)
             .help(L10n.string("复制到所选文件夹，原文件继续留在废纸篓"))
         }
         .padding(.vertical, 10)
@@ -478,6 +582,102 @@ private struct TrashItemRow: View {
         let date = item.modifiedAt?.formatted(date: .abbreviated, time: .shortened)
             ?? L10n.string("时间未知")
         return "\(kind) · \(ByteText.string(item.bytes)) · \(date)"
+    }
+}
+
+private struct RecoveryTrashConfirmSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    let kind: TrashConfirmation
+    let items: [TrashItem]
+    let bytes: Int64
+    let onConfirm: () -> Void
+    let onCancel: () -> Void
+    @State private var acknowledged = false
+
+    private var title: String {
+        kind == .empty ? L10n.string("清空废纸篓") : L10n.string("永久删除选中的项目")
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(alignment: .top, spacing: 12) {
+                ZStack {
+                    RoundedRectangle(cornerRadius: 11, style: .continuous)
+                        .fill(Theme.caution.opacity(0.12))
+                    Image(systemName: "exclamationmark.triangle")
+                        .font(.system(size: 16, weight: .semibold))
+                        .foregroundStyle(Theme.caution)
+                }
+                .frame(width: 40, height: 42)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(title)
+                        .font(.system(size: 18, weight: .bold, design: .rounded))
+                    Text("不会进入废纸篓，无法恢复")
+                        .font(.system(size: 11))
+                        .foregroundStyle(.secondary)
+                }
+                Spacer(minLength: 0)
+            }
+
+            Text(L10n.format("将删除 %d 项，释放约 %@。", items.count, ByteText.string(bytes)))
+                .font(.system(size: 13, weight: .semibold))
+            Text(kind == .empty
+                ? L10n.string("这是清空整个废纸篓；其中可能还有你尚未核对的文件。")
+                : L10n.string("只删除当前勾选的废纸篓项目。"))
+                .font(.system(size: 11.5))
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+
+            VStack(alignment: .leading, spacing: 4) {
+                ForEach(items.prefix(8)) { item in
+                    Text("• \(item.name)")
+                        .font(.system(size: 11))
+                        .lineLimit(1)
+                }
+                if items.count > 8 {
+                    Text(L10n.format("…以及另外 %d 项", items.count - 8))
+                        .font(.system(size: 10.5))
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .padding(12)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(
+                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    .fill(Theme.card)
+            )
+
+            Toggle(isOn: $acknowledged) {
+                Text(kind == .empty
+                    ? L10n.string("我确认清空废纸篓，里面的项目将无法恢复。")
+                    : L10n.string("我确认永久删除选中项目，这些项目将无法恢复。"))
+                    .font(.system(size: 11.5))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .toggleStyle(.checkbox)
+
+            Spacer(minLength: 0)
+
+            HStack {
+                Spacer()
+                Button(L10n.string("取消")) {
+                    onCancel()
+                    dismiss()
+                }
+                .buttonStyle(SecondaryButtonStyle())
+                Button {
+                    onConfirm()
+                    dismiss()
+                } label: {
+                    Label(title, systemImage: "trash.fill")
+                }
+                .buttonStyle(DangerButtonStyle())
+                .disabled(!acknowledged)
+            }
+        }
+        .padding(24)
+        .frame(width: 560, height: 490)
+        .background(Theme.canvas)
     }
 }
 

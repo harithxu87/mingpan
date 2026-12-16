@@ -25,7 +25,7 @@ MingDisk is a local macOS disk toolkit that refuses to treat "large" as "safe to
 - **Pro dynamic wallpaper & screen saver analysis**: previews downloaded Apple aerial assets, shows the current wallpaper and shuffle state, recommends keeping the current asset, lets you choose what to keep, and can remove unkept videos or disable the idleassetsd auto-download service with administrator privileges.
 - **Pro System Data & app-leftover cleanup**: shows known System Data contributors, splits uninstalled-app leftovers into **safe to clean** and **needs confirmation**, and moves the selected leftovers to the Trash after confirmation. The known System Data sources link to the main cleanup, Docker analysis, or the dynamic wallpaper tool.
 - **Pro Docker analysis**: inspect the Docker.raw disk image size, Docker space usage, local images (tags, IDs, sizes, age, and referencing containers), and containers (state, image, size). Image and container removal runs through Docker only after an item-specific warning and checkbox; images still used by containers must be freed first. Docker.raw itself is never deleted.
-- **Recovery mode**: browse the Trash and restore a copy to a folder you choose, open Time Machine, and inspect local snapshots in Pro mode.
+- **Recovery mode**: manage the Trash with put-back to the original location (using Finder put-back metadata), copy restore, permanent delete of selected items, and explicit empty Trash; open Time Machine and inspect local snapshots in Pro mode.
 - **Disks mode**: volume and physical-disk details, capacity, SMART/media-error counters, read-only `diskutil verifyVolume` checks in Pro mode, and a shortcut to Disk Utility for partitioning, repair, and First Aid.
 - Safe items can be selected with one click; items marked **Needs review** must be selected individually.
 - Search, category filters, and clickable **Safe / Needs review / Reference** summary cards for risk filtering; click the same card again to clear the risk filter. Disk usage summary, permission guidance, and post-cleanup feedback remain available.
@@ -38,7 +38,7 @@ MingDisk is a local macOS disk toolkit that refuses to treat "large" as "safe to
 Choose a mode in the sidebar:
 
 - **Cleanup** — the reviewed cache/log catalog, bulk safe selection, explicit confirmation, and Trash or permanent deletion.
-- **Recovery** — recover deleted items from the Trash, open Time Machine, and inspect local snapshots. Recovery only copies; it never empties the Trash.
+- **Recovery** — manage the Trash with put-back, copy restore, permanent delete of selected items, or explicit empty Trash; also open Time Machine and inspect local snapshots. The Trash is no longer a read-only cleanup-catalog reference; it has its own management actions.
 - **Disks** — read-only volume and physical-disk information, SMART health, media-error counters, and a read-only file-system check. Partitioning, repair, and First Aid are performed in Disk Utility.
 
 **Novice** is the conservative default. It hides the full-disk scan, Docker analysis, the Pro tools menu, volume checks, snapshot details, and deep-recovery notes. **Pro** shows those advanced tools — including Docker analysis, System Data/app-leftover analysis, dynamic wallpaper analysis, and the Pro tools menu — while keeping the same warnings and separate confirmations. You can switch at any time in the sidebar; the choice is remembered.
@@ -56,7 +56,7 @@ Choose a mode in the sidebar:
    Before the action button is enabled, you must also confirm that you reviewed the items, accept the Disclaimer, and take responsibility for the cleanup. The link in the confirmation sheet opens the full text.
 4. The app rescans automatically after cleanup and reports the result.
 
-To use **Recovery**, switch to it in the sidebar. Trash items can be restored with **Restore to…**, which copies the item into a folder you choose and leaves the original in the Trash. Finder's **Put Back** remains the way to return an item to its original location. **Time Machine & snapshots** opens Time Machine; Pro also lists local snapshots. Files already removed from the Trash are a different case: stop writing to the disk and use Time Machine or a dedicated recovery tool from a separate disk. PhotoRec is not bundled.
+To use **Recovery**, switch to it in the sidebar. The Trash section now supports selection, **Put Back** to the original location recorded by Finder in `.DS_Store`, **Restore to…** (checks the files, copies to a folder you choose, and leaves the original in the Trash), **Delete permanently** for selected items, and **Empty Trash**. Permanent delete and emptying the Trash are irreversible and require a separate confirmation checkbox. Finder's own Put Back remains available. **Time Machine & snapshots** opens Time Machine; Pro also lists local snapshots. Files already removed from the Trash are a different case: stop writing to the disk and use Time Machine or a dedicated recovery tool from a separate disk. PhotoRec is not bundled.
 
 To use **Disks**, switch to it in the sidebar. The view is read-only. **Check** (Pro) runs `diskutil verifyVolume` and shows its output. **Open Disk Utility** is used for partitioning, repair, and First Aid. macOS does not provide a general SSD bad-block surface scan through these views; SMART status and media-error counters are shown instead.
 
@@ -116,7 +116,7 @@ The app is ad-hoc signed. Rebuilding, moving, or replacing it can make macOS ask
 - **Routine cleanup leaves system paths untouched.** `/Library/Caches`, `/System/Library/Caches`, and `/private/var/vm` are reference-only there. The Pro full-disk scan excludes `/private/var/vm` and the separate system volume, but it can still list files under `/Library` and other system data; every move still needs the second confirmation.
 - **Dynamic wallpaper removal is a separate, explicit exception.** The Pro dynamic wallpaper tool can permanently remove selected aerial `.mov` files after an additional understanding checkbox and administrator prompt. It never removes the current wallpaper, never removes previews or system databases, and cannot guarantee macOS will not download the assets again.
 - **Docker removal is Docker-managed.** Docker.raw remains reference-only. Only images and containers you explicitly confirm are passed to Docker for removal; this is not a Trash operation and MingDisk cannot undo it.
-- **Recovery is copy-based.** Trash recovery copies to a folder you choose and leaves the original in the Trash. Disk checks are read-only. No operation empties the Trash automatically.
+- **Trash management is explicit.** Put Back moves a selected item to the location recorded in `.DS_Store`; same-name items are never overwritten. Restore to… copies to a folder you choose and leaves the original in the Trash. Permanent delete and Empty Trash bypass the Trash, are irreversible, and require a separate confirmation checkbox. Disk checks are read-only, and nothing is emptied automatically.
 - **Fully offline.** No network requests, analytics SDK, account, or auto-update page. The app may open official websites or the PhotoRec guide in your browser when you click those links.
 
 ## Path catalog (excerpt)
@@ -180,7 +180,7 @@ The repository does not include prebuilt binaries. Requirements: macOS 14+, Swif
 git clone https://github.com/harithxu87/mingpan.git
 cd mingpan
 
-# Run 68 tests
+# Run 73 tests
 swift test
 
 # Check English/Chinese UI string coverage and format placeholders
@@ -216,7 +216,7 @@ REGENERATE_ICON=1 ./scripts/build_app.sh
 Sources/MingPanCore/        scanning, cleanup, path catalog, guards (no UI dependency)
 Sources/MingPan/            SwiftUI views, state, localization, confirmation flow
 Sources/MingPanCLI/         read-only scan CLI
-Tests/MingPanCoreTests/     68 Swift Testing tests
+Tests/MingPanCoreTests/     73 Swift Testing tests
 Resources/                  Info.plist, icons, en.lproj, zh-Hans.lproj
 scripts/                    build, install, icon generation
 docs/design.md              design and safety decisions
@@ -233,7 +233,7 @@ The repository, bundle identifier, and executable target retain the original `mi
 - The cleaner distinguishes Trash from permanent deletion; permanent deletion never calls the Trash handler; crafted items are rejected; deleting a folder does not follow inner symlinks.
 - English and Chinese catalogs have the same rules. UI key coverage and placeholder counts are checked by `scripts/check_localizations.py` (also run by `build_app.sh` when Python 3 is available).
 - App profiles resolve LarkShell, Cursor/Trae ShipIt caches, WorkBuddy BundleMigration, Qoder, Codex, JetBrains and other common names to the right developer. Versions are taken from installed app metadata; unknown cache folders are marked as unverified instead of inventing a publisher or version.
-- Largest-file scanner sorts by size, skips symlinks, honors excluded directories and cancellation, and never deletes. Recovery tests cover Trash scanning, copy restoration with conflict names, and invalid destinations. Disk tests read the real `diskutil` inventory and verify the read-only verify command shape.
+- Largest-file scanner sorts by size, skips symlinks, honors excluded directories and cancellation, and never deletes. Recovery tests cover Trash scanning, Finder put-back metadata, copy restoration with conflict names, invalid destinations, put back, permanent delete, and empty Trash. Disk tests read the real `diskutil` inventory and verify the read-only verify command shape.
 - Docker tests cover size parsing, sample Docker JSON output, image/container reference mapping, the CLI override, Docker.raw size reading, daemon-unavailable errors, and exact image/container removal command shapes.
 - System Data tests cover leftover aggregation by bundle ID, helper/system exclusion, safe/confirm classification, user-Library-root and installed-app guards, and Trash moves.
 - Dynamic wallpaper tests cover localized names/categories, current/shuffle detection, preview and video mapping, allocated-size accounting, UUID-only removal paths, and admin command generation.
@@ -246,7 +246,7 @@ The repository, bundle identifier, and executable target retain the original `mi
 - Docker analysis requires Docker Desktop and a running Docker daemon. It reads Docker.raw from the standard path and can show the file size even when Docker is stopped; a custom disk-image location is detected only if it matches a known path. Volume and build-cache data is summarized but not removed. Docker controls internal reclamation, so Docker.raw may not shrink immediately.
 - Raw recovery of files already removed from the Trash is not implemented. Recovery mode restores from Trash, Time Machine, and local snapshots; PhotoRec/testdisk is not bundled and is only offered as guidance.
 - No automatic, background, or scheduled cleanup.
-- The app does not empty the Trash; that final decision stays with you. Recovery only copies.
+- The app never empties the Trash automatically. Empty Trash, permanent delete, put back, and copy restore all require explicit actions and confirmations.
 - Disk management is read-only. Partitioning, repair, and First Aid are opened in Disk Utility. SMART status and media-error counters are shown, but macOS does not provide a general SSD surface bad-block scan through this app.
 - App profiles are a curated local catalog plus metadata from installed apps. Long-tail apps may only show the "unverified" metadata; versions are the installed app's version, not a version stored in the cache folder; profile text can become outdated after an app update.
 - The project is built and verified on Apple Silicon; Intel Macs need their own build.
@@ -260,6 +260,6 @@ By using MingDisk, you acknowledge and accept the disclaimer and the MIT license
 
 ## License
 
-MIT License. See [LICENSE](LICENSE).
+MIT License for MingDisk. See [LICENSE](LICENSE). Third-party notices, including the Apache-2.0 licensed `.DS_Store` put-back parser adaptation, are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 MingDisk (明盘) is not affiliated with Apple.

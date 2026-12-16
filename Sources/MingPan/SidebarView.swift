@@ -137,7 +137,7 @@ struct SidebarView: View {
 
             Text(
                 model.mode == .recover
-                    ? L10n.string("从废纸篓、Time Machine 和本地快照找回文件。恢复只复制，不清空废纸篓。")
+                    ? L10n.string("管理废纸篓、放回或复制文件，也可以查看 Time Machine 和本地快照。")
                     : L10n.string("只读查看卷和健康状态。分区、修复请用磁盘工具。")
             )
             .font(.system(size: 11))

@@ -16,7 +16,7 @@ let package = Package(
         .target(name: "MingPanCore"),
         .executableTarget(name: "MingPan", dependencies: ["MingPanCore"]),
         .executableTarget(name: "MingPanCLI", dependencies: ["MingPanCore"]),
-        .testTarget(name: "MingPanCoreTests", dependencies: ["MingPanCore"])
+        .testTarget(name: "MingPanCoreTests", dependencies: ["MingPanCore"], resources: [.copy("Fixtures")])
     ],
     swiftLanguageVersions: [.v5]
 )

@@ -23,7 +23,7 @@ enum AppMode: String, CaseIterable, Identifiable {
         case .clean:
             return L10n.string("缓存与日志")
         case .recover:
-            return L10n.string("误删文件")
+            return L10n.string("废纸篓与误删")
         case .disks:
             return L10n.string("卷与健康")
         }

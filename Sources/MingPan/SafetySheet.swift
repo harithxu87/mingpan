@@ -86,7 +86,7 @@ struct SafetySheet: View {
             )
 
             HStack {
-                Text("不会自动清理、不会定时清理、不会清理废纸篓；恢复只复制，磁盘检查只读。")
+                Text("不会自动清空废纸篓；放回、复制、永久删除和清空都需要你明确确认；磁盘检查只读。")
                     .font(.system(size: 10.5))
                     .foregroundStyle(.secondary)
                 Spacer()

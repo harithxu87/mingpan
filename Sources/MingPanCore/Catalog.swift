@@ -251,18 +251,6 @@ public enum Catalog {
         // MARK: - 备份与用户文件
 
         makeRule(
-            id: "trash",
-            category: .protectedData,
-            title: "废纸篓",
-            path: "~/.Trash",
-            symbol: "trash",
-            risk: .reference,
-            purpose: "已经从其他位置删除、但还没有永久清理的文件。",
-            why: "本工具不会替你清倒废纸篓；其中可能混有误删的文件，清倒后无法恢复。",
-            impact: "里面的文件会被永久删除。",
-            advice: "在访达中打开废纸篓，确认内容后手动清倒。"
-        ),
-        makeRule(
             id: "mobile-backup",
             category: .protectedData,
             title: "iPhone / iPad 本地备份",

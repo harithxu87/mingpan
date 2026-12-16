@@ -142,13 +142,6 @@ private let englishRuleText: [String: EnglishRuleText] = [
         impact: "All local images, containers, volumes, and build cache will be lost.",
         advice: "Do not delete Docker.raw manually. Use the Pro Docker image analysis to inspect and remove specific images and containers, or use Docker Desktop's cleanup tools."
     ),
-    "trash": EnglishRuleText(
-        title: "Trash",
-        purpose: "Files already deleted elsewhere but not permanently removed.",
-        why: "This tool will not empty the Trash for you; it may contain files you deleted by mistake, and emptying it cannot be undone.",
-        impact: "The files inside will be permanently deleted.",
-        advice: "Open the Trash in Finder, review its contents, and empty it manually."
-    ),
     "mobile-backup": EnglishRuleText(
         title: "iPhone / iPad Local Backups",
         purpose: "Local backups of iPhone or iPad created through Finder or iTunes.",

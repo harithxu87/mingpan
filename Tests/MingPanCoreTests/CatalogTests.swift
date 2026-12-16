@@ -80,7 +80,6 @@ struct CatalogTests {
             "messages-data",
             "mobile-backup",
             "downloads",
-            "trash",
             "library-caches",
             "system-library-caches"
         ]
