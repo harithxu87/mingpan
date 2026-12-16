@@ -1,6 +1,6 @@
 import Foundation
 
-public struct LargeFileItem: Identifiable, Sendable, Equatable {
+public struct LargeFileItem: Identifiable, Sendable, Equatable, Codable {
     public let id: String
     public let name: String
     public let url: URL
@@ -38,7 +38,7 @@ public struct LargeFileScanProgress: Sendable, Equatable {
     }
 }
 
-public struct LargeFileScanReport: Sendable, Equatable {
+public struct LargeFileScanReport: Sendable, Equatable, Codable {
     public let items: [LargeFileItem]
     public let scannedFiles: Int
     public let skippedDirectories: Int

@@ -43,6 +43,9 @@
 "…以及另外 %d 项" = "…and %d more items";
 "一步一步确认，再做一次清理" = "Confirm step by step, then clean";
 "上一步" = "Back";
+"上次扫描结果" = "Last scan result";
+"上次扫描结果 · 已核对文件是否仍存在" = "Last scan result · files checked for existence";
+"上次扫描结果 · 正在核对文件是否仍存在" = "Last scan result · checking whether files still exist";
 "下一步" = "Next";
 "不会永久删除，可从废纸篓恢复" = "Not permanently deleted; can be recovered from the Trash";
 "不会清空废纸篓，原文件仍然保留。" = "The Trash is not emptied; the original stays in place.";
@@ -223,6 +226,7 @@
 "已把 %d 个残留移动到废纸篓，约 %@。" = "Moved %d leftovers to the Trash, approximately %@.";
 "已放回原位置 %d 项，约 %@。" = "Put back %d items to their original locations, about %@.";
 "已暂停" = "Paused";
+"已核对：%d 项已不存在，%d 项大小发生变化。" = "Checked: %d items no longer exist, %d items changed size.";
 "已检查 %d 个文件" = "Checked %d files";
 "已永久删除" = "Deleted permanently";
 "已永久删除 %d 项。" = "Permanently deleted %d items.";
@@ -316,6 +320,7 @@
 "扫描启动磁盘的可写数据卷，可能耗时数分钟。" = "Scans the startup disk's writable data volume and may take several minutes.";
 "扫描完成后才能清理。" = "Cleanup is available after the scan finishes.";
 "扫描已取消；下面是取消前已经找到的结果。" = "Scan cancelled; these are the results found before cancellation.";
+"扫描时间：%@" = "Scanned: %@";
 "扫描结果只供核对；移动前还需要单独确认" = "Results are for review only; moving files needs a separate confirmation";
 "把卸载残留移到废纸篓" = "Move uninstall leftovers to Trash";
 "把磁盘连接到另一台 Mac，从独立磁盘运行恢复工具。" = "Connect the disk to another Mac and run a recovery tool from a separate disk.";
@@ -397,6 +402,7 @@
 "查看总览" = "View Overview";
 "查看清理边界与安全设计" = "Review cleanup boundaries and safety";
 "标记为「需确认」：不会被一键选中，清理前需要再次确认。" = "Marked “Needs review”: not selected by “Select all safe items”, and confirmed again before cleanup.";
+"核对时间：%@" = "Checked: %@";
 "核对本次要处理的清单。点击“清理选中项”后，还会弹出一次完整的清理确认页，选择移入废纸篓或永久删除。" = "Review this cleanup list. After “Clean selected”, a complete cleanup confirmation sheet still opens to choose Trash or permanent deletion.";
 "检查" = "Check";
 "检查 %@" = "Check %@";
@@ -415,6 +421,7 @@
 "正在建立文件列表…" = "Building the file list…";
 "正在扫描" = "Scanning";
 "正在扫描启动磁盘…" = "Scanning the startup disk…";
+"正在核对文件是否仍存在…" = "Checking whether the files still exist…";
 "正在检查 %@…" = "Checking %@…";
 "正在检查废纸篓…" = "Checking the Trash…";
 "正在清理" = "Cleaning";
@@ -470,6 +477,7 @@
 "清空选择" = "Clear selection";
 "清除筛选" = "Clear filter";
 "清除选择" = "Clear selection";
+"点击「重新扫描」可以重新扫描全盘。" = "Choose Rescan to scan the whole disk again.";
 "点击卡片筛选" = "Click a card to filter";
 "点此授权完全磁盘访问" = "Open Full Disk Access settings";
 "版本 %@" = "Version %@";

@@ -21,7 +21,7 @@ MingDisk is a local macOS disk toolkit that refuses to treat "large" as "safe to
 - Every app or cache row and app-specific path card has a clickable **i** button. It opens an app profile with the developer, what the software does, why this folder belongs to it, installed versions read from the app bundle, bundle identifiers, and official website.
 - **Move to Trash** by default; permanent deletion requires an extra confirmation checkbox.
 - **Explicit responsibility acknowledgement** before every cleanup: you must confirm that you reviewed the items, accept the Disclaimer, and take responsibility for the cleanup. The primary button stays disabled until it is checked.
-- **Pro full-disk largest-files scan**: read-only, clearly warned, and requires a separate acknowledgement before results are shown. Moving any result to the Trash requires a second warning and checkbox; results are never permanently deleted.
+- **Pro full-disk largest-files scan**: read-only, clearly warned, and requires a separate acknowledgement before a new scan starts. The last completed scan is cached locally; reopening the sheet shows that result, revalidates every cached path (removing missing files and refreshing sizes), and keeps a Rescan button. Moving any result to the Trash requires a second warning and checkbox; results are never permanently deleted.
 - **Pro dynamic wallpaper & screen saver analysis**: previews downloaded Apple aerial assets, shows the current wallpaper and shuffle state, recommends keeping the current asset, lets you choose what to keep, and can remove unkept videos or disable the idleassetsd auto-download service with administrator privileges.
 - **Pro System Data & app-leftover cleanup**: shows known System Data contributors, splits uninstalled-app leftovers into **safe to clean** and **needs confirmation**, and moves the selected leftovers to the Trash after confirmation. The known System Data sources link to the main cleanup, Docker analysis, or the dynamic wallpaper tool.
 - **Pro Docker analysis**: inspect the Docker.raw disk image size, Docker space usage, local images (tags, IDs, sizes, age, and referencing containers), and containers (state, image, size). Image and container removal runs through Docker only after an item-specific warning and checkbox; images still used by containers must be freed first. Docker.raw itself is never deleted.
@@ -60,6 +60,8 @@ To use **Disks**, switch to it in the sidebar. The view is read-only. **Check** 
 ### Advanced: full-disk largest files
 
 In **Pro** mode, **Largest files** opens a read-only scan of the startup disk's writable data volume. The first screen explains that the scan is outside the reviewed catalog and requires an acknowledgement before starting. Results are sorted by size and are not assessed for deletion safety. Moving selected files requires a second warning and checkbox, only uses the system Trash, and never permanently deletes. Unreadable folders are skipped; Full Disk Access may be required.
+
+The last completed scan is stored at `~/Library/Application Support/MingDisk/largest-files-last-scan.json`. Reopening the sheet displays it immediately instead of requiring another acknowledgement. Every cached path is revalidated before it is shown as current: files that no longer exist are removed from the list, surviving files get refreshed sizes/modification dates, and the UI reports missing and size-changed counts. Cancelled scans do not overwrite the last completed cache. **Rescan** always remains available.
 
 ### Advanced: System Data and app leftovers
 
@@ -179,7 +181,7 @@ The repository does not include prebuilt binaries. Requirements: macOS 14+, Swif
 git clone https://github.com/harithxu87/mingpan.git
 cd mingpan
 
-# Run 74 tests
+# Run 75 tests
 swift test
 
 # Check English/Chinese UI string coverage and format placeholders
@@ -215,7 +217,7 @@ REGENERATE_ICON=1 ./scripts/build_app.sh
 Sources/MingPanCore/        scanning, cleanup, path catalog, guards (no UI dependency)
 Sources/MingPan/            SwiftUI views, state, localization, confirmation flow
 Sources/MingPanCLI/         read-only scan CLI
-Tests/MingPanCoreTests/     74 Swift Testing tests
+Tests/MingPanCoreTests/     75 Swift Testing tests
 Resources/                  Info.plist, icons, en.lproj, zh-Hans.lproj
 scripts/                    build, install, icon generation
 docs/design.md              design and safety decisions

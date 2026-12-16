@@ -85,6 +85,11 @@ struct LargestFilesSheet: View {
         case .scanning:
             return L10n.string("正在读取文件元数据，不会修改文件")
         case .results:
+            if store.isRestoredFromCache {
+                return store.isVerifyingCache
+                    ? L10n.string("上次扫描结果 · 正在核对文件是否仍存在")
+                    : L10n.string("上次扫描结果 · 已核对文件是否仍存在")
+            }
             return L10n.string("扫描结果只供核对；移动前还需要单独确认")
         }
     }
@@ -204,6 +209,16 @@ struct LargestFilesSheet: View {
             .font(.system(size: 11))
             .foregroundStyle(.secondary)
 
+            if store.isRestoredFromCache, let scannedAt = store.lastScanAt {
+                LargeFilesCacheBanner(
+                    scannedAt: scannedAt,
+                    isVerifying: store.isVerifyingCache,
+                    missingCount: store.missingFromCacheCount,
+                    sizeUpdatedCount: store.sizeUpdatedFromCacheCount,
+                    verifiedAt: store.verifiedAt
+                )
+            }
+
             if report?.wasCancelled == true {
                 RiskCallout(
                     risk: .caution,
@@ -277,7 +292,7 @@ struct LargestFilesSheet: View {
                     store.clearSelection()
                 }
                 .buttonStyle(SecondaryButtonStyle())
-                .disabled(store.selectedIDs.isEmpty || store.isMoving)
+                .disabled(store.selectedIDs.isEmpty || store.isMoving || store.isVerifyingCache)
 
                 Button {
                     showsTrashConfirmation = true
@@ -289,9 +304,65 @@ struct LargestFilesSheet: View {
                     }
                 }
                 .buttonStyle(DangerButtonStyle())
-                .disabled(store.selectedIDs.isEmpty || store.isMoving)
+                .disabled(store.selectedIDs.isEmpty || store.isMoving || store.isVerifyingCache)
             }
         }
+    }
+}
+
+private struct LargeFilesCacheBanner: View {
+    let scannedAt: Date
+    let isVerifying: Bool
+    let missingCount: Int
+    let sizeUpdatedCount: Int
+    let verifiedAt: Date?
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 10) {
+            Image(systemName: "clock.arrow.circlepath")
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(Theme.brand)
+                .padding(.top, 1)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(L10n.string("上次扫描结果"))
+                    .font(.system(size: 12.5, weight: .semibold))
+                Text(L10n.format("扫描时间：%@", scannedAt.formatted(date: .abbreviated, time: .shortened)))
+                    .font(.system(size: 11))
+                    .foregroundStyle(.secondary)
+                if isVerifying {
+                    HStack(spacing: 5) {
+                        ProgressView()
+                            .controlSize(.small)
+                            .scaleEffect(0.7)
+                        Text(L10n.string("正在核对文件是否仍存在…"))
+                            .font(.system(size: 11))
+                            .foregroundStyle(.secondary)
+                    }
+                } else {
+                    Text(L10n.format("已核对：%d 项已不存在，%d 项大小发生变化。", missingCount, sizeUpdatedCount))
+                        .font(.system(size: 11))
+                        .foregroundStyle(.secondary)
+                    if let verifiedAt {
+                        Text(L10n.format("核对时间：%@", verifiedAt.formatted(date: .abbreviated, time: .shortened)))
+                            .font(.system(size: 10))
+                            .foregroundStyle(.tertiary)
+                    }
+                }
+                Text(L10n.string("点击「重新扫描」可以重新扫描全盘。"))
+                    .font(.system(size: 10.5))
+                    .foregroundStyle(.tertiary)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(11)
+        .background(
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .fill(Theme.brand.opacity(0.07))
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .strokeBorder(Theme.brand.opacity(0.14), lineWidth: 1)
+        )
     }
 }
 
