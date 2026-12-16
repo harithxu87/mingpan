@@ -94,7 +94,8 @@
 "先移除使用这个镜像的容器，再移除此镜像" = "Remove the containers using this image before removing it";
 "免责声明" = "Disclaimer";
 "全盘只读扫描，找出最大文件；移入废纸篓前会再次确认" = "Read-only full-disk scan for the largest files; moving to Trash needs another confirmation";
-"全盘大文件" = "Largest files";
+"全盘大文件" = "Full-disk largest files";
+"全盘大文件、系统数据、Docker、动态壁纸和磁盘工具" = "Full-disk largest files, System Data, Docker, dynamic wallpapers, and Disk Utility";
 "全盘扫描可能需要较长时间；扫描期间可以继续使用电脑，也可以随时取消。" = "A full-disk scan can take a while. You can keep using the Mac and cancel at any time.";
 "全选" = "Select all";
 "全部保留" = "Keep all";

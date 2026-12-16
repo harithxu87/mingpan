@@ -25,16 +25,13 @@ struct HeaderView: View {
             }
 
             if model.isProfessional {
-                Button {
-                    model.activeSheet = .largestFiles
-                } label: {
-                    Label("全盘大文件", systemImage: "externaldrive")
-                }
-                .buttonStyle(SecondaryButtonStyle())
-                .disabled(model.isCleaning)
-                .help("全盘只读扫描，找出最大文件；移入废纸篓前会再次确认")
-
                 Menu {
+                    Button {
+                        model.activeSheet = .largestFiles
+                    } label: {
+                        Label(L10n.string("全盘大文件"), systemImage: "externaldrive.fill")
+                            .labelStyle(.titleAndIcon)
+                    }
                     Button {
                         model.activeSheet = .systemData
                     } label: {
@@ -84,7 +81,7 @@ struct HeaderView: View {
                 .menuIndicator(.hidden)
                 .fixedSize()
                 .disabled(model.isCleaning)
-                .help(L10n.string("系统数据、Docker、动态壁纸和磁盘工具"))
+                .help(L10n.string("全盘大文件、系统数据、Docker、动态壁纸和磁盘工具"))
             }
 
             Button {
