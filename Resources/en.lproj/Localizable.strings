@@ -14,6 +14,7 @@
 "APFS 加密和 SSD 上的恢复成功率通常很低。" = "Recovery success on encrypted APFS and SSDs is usually low.";
 "Apple 动态壁纸和屏保资源，系统所有；应用不会删除。不用这些效果时可手动处理，但可能重新下载。" = "Apple dynamic wallpaper and screen saver assets, owned by the system; the app does not delete them. You can handle them manually if you do not use these effects, but they may be downloaded again.";
 "Apple 动态壁纸和屏保资源；由动态壁纸专项管理，当前壁纸会保留。" = "Apple dynamic wallpaper and screen saver assets; managed by the dynamic wallpaper tool, and the current wallpaper is kept.";
+"Docker" = "Docker";
 "Docker 会先停止该容器，再将其移除。" = "Docker will stop this container first, then remove it.";
 "Docker 会删除该镜像及其所有标签。这不是移入废纸篓，明盘无法撤销。" = "Docker will delete this image and all of its tags. This does not use the Trash, and MingDisk cannot undo it.";
 "Docker 内部删除镜像或容器后，Docker.raw 可能不会立即缩小，这由 Docker Desktop 管理。不要手动删除这个文件。" = "After images or containers are deleted, Docker may not shrink Docker.raw immediately; Docker Desktop manages that. Do not delete this file manually.";
@@ -108,6 +109,7 @@
 "切换语言" = "Switch language";
 "切换语言会重新启动应用。正在进行的扫描、恢复或清理会中断，请等待操作完成后再切换。" = "Changing the language restarts the app. Active scans, recovery, or cleanup will be interrupted; wait for them to finish before switching.";
 "刷新" = "Refresh";
+"动态壁纸" = "Dynamic wallpapers";
 "动态壁纸/屏保资源" = "Dynamic wallpaper / screen saver assets";
 "动态壁纸与屏保" = "Dynamic wallpapers & screen savers";
 "动态壁纸与管理员操作" = "Dynamic wallpapers and administrator actions";
@@ -450,6 +452,7 @@
 "知道了" = "Got it";
 "确认清理" = "Confirm cleanup";
 "磁盘" = "Disks";
+"磁盘工具" = "Disk Utility";
 "磁盘已用 %@" = "Disk used %@";
 "禁用动态壁纸自动更新？" = "Disable dynamic wallpaper auto-download?";
 "禁用自动更新" = "Disable auto-download";
@@ -479,6 +482,8 @@
 "管理员操作已取消。" = "Administrator action was canceled.";
 "管理废纸篓、放回或复制文件，也可以查看 Time Machine 和本地快照。" = "Manage the Trash, put back or copy files, and view Time Machine and local snapshots.";
 "系统卷" = "System volume";
+"系统数据" = "System Data";
+"系统数据、Docker、动态壁纸和磁盘工具" = "System Data, Docker, dynamic wallpapers, and Disk Utility";
 "系统数据与卸载残留" = "System Data & app leftovers";
 "系统日志" = "System logs";
 "系统日志；不要手动删除。" = "System logs; do not delete them manually.";

@@ -34,29 +34,33 @@ struct HeaderView: View {
 
                 Menu {
                     Button {
-                        model.activeSheet = .dockerAnalysis
-                    } label: {
-                        Label(L10n.string("Docker 镜像分析"), systemImage: "shippingbox")
-                    }
-                    Button {
                         model.activeSheet = .systemData
                     } label: {
-                        Label(L10n.string("系统数据与卸载残留"), systemImage: "chart.pie")
+                        Label(L10n.string("系统数据"), systemImage: "chart.pie.fill")
+                            .labelStyle(.titleAndIcon)
+                    }
+                    Button {
+                        model.activeSheet = .dockerAnalysis
+                    } label: {
+                        Label(L10n.string("Docker"), systemImage: "shippingbox.fill")
+                            .labelStyle(.titleAndIcon)
                     }
                     Button {
                         model.activeSheet = .aerialWallpapers
                     } label: {
-                        Label(L10n.string("动态壁纸与屏保"), systemImage: "photo.on.rectangle.angled")
+                        Label(L10n.string("动态壁纸"), systemImage: "photo.on.rectangle.angled")
+                            .labelStyle(.titleAndIcon)
                     }
                     Divider()
                     Button {
                         model.openDiskUtility()
                     } label: {
-                        Label(L10n.string("打开磁盘工具"), systemImage: "wrench.and.screwdriver")
+                        Label(L10n.string("磁盘工具"), systemImage: "wrench.and.screwdriver.fill")
+                            .labelStyle(.titleAndIcon)
                     }
                 } label: {
                     HStack(spacing: 5) {
-                        Image(systemName: "wrench.and.screwdriver")
+                        Image(systemName: "wrench.and.screwdriver.fill")
                         Text(L10n.string("专业工具"))
                         Image(systemName: "chevron.down")
                             .font(.system(size: 8, weight: .semibold))
@@ -78,7 +82,7 @@ struct HeaderView: View {
                 .menuIndicator(.hidden)
                 .fixedSize()
                 .disabled(model.isCleaning)
-                .help(L10n.string("Docker 镜像分析与系统磁盘工具"))
+                .help(L10n.string("系统数据、Docker、动态壁纸和磁盘工具"))
             }
 
             Button {
