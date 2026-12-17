@@ -16,6 +16,18 @@ Prebuilt packages are published on [GitHub Releases](https://github.com/harithxu
 
 The packages are ad-hoc signed. On first launch, right-click the app and choose Open; if macOS still blocks it, run `xattr -dr com.apple.quarantine /Applications/明盘.app`. Requires macOS 12 or later.
 
+**macOS 12 says “cannot be installed”?** First confirm the file is `MingDisk-0.1.1-x86_64.zip`: 0.1.0 requires macOS 14 and cannot run on macOS 12. If 0.1.1 is still blocked, this command downloads the latest release from Terminal, verifies its SHA-256, and installs it to Applications:
+
+```bash
+curl -fsSL https://github.com/harithxu87/mingpan/releases/download/v0.1.1/install_release.sh | bash
+```
+
+Terminal downloads do not carry Safari's quarantine attribute. For a read-only check, run the diagnostic and send its output with the system alert:
+
+```bash
+curl -fsSL https://github.com/harithxu87/mingpan/releases/download/v0.1.1/diagnose_macos_install.sh | bash
+```
+
 To build release packages locally, run `./scripts/build_release.sh`; it produces both architectures under `dist/release/`. A tag push like `v0.1.1` runs the release workflow.
 
 MingDisk is a local macOS disk toolkit that refuses to treat "large" as "safe to delete". Its routine cleanup catalog explains every path; separate Recovery and Disks modes add file recovery and read-only disk information. Pro tooling adds a largest-files scan, System Data leftovers, Docker image/container analysis, dynamic wallpapers, a Disk Utility shortcut, and a Pro Tools Hub with app uninstall, folder map, developer cleanup, APFS snapshots, process disk usage, startup items, and iOS backups. The Chinese name is 明盘.

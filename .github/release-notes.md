@@ -19,6 +19,22 @@
 2. 在弹窗中再次点击“打开”
 3. 如果仍被拦截，运行：`xattr -dr com.apple.quarantine /Applications/明盘.app`
 
+## macOS 12 提示“无法安装”？
+
+先确认下载文件名是 `MingDisk-0.1.1-x86_64.zip`，并且“显示简介”里的版本是 **0.1.1**。`0.1.0` 最低要求 macOS 14，不能在 macOS 12 上使用。
+
+如果确认是 0.1.1 仍被拦截，可打开“终端”运行下面这行命令。它会从终端下载当前最新版、核对 SHA-256、选择正确的芯片架构并安装到“应用程序”；终端下载的文件不会带上浏览器的隔离属性：
+
+```bash
+curl -fsSL https://github.com/harithxu87/mingpan/releases/download/v0.1.1/install_release.sh | bash
+```
+
+仍然失败时，运行只读诊断脚本，并把完整输出和系统弹窗原文一起反馈：
+
+```bash
+curl -fsSL https://github.com/harithxu87/mingpan/releases/download/v0.1.1/diagnose_macos_install.sh | bash
+```
+
 ## 本版本包含
 
 - **macOS 12 兼容**：部署目标从 macOS 14 降到 macOS 12；保留原本的清理、恢复、磁盘与专业工具箱功能

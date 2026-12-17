@@ -237,3 +237,5 @@ MingDisk（中文名：明盘）是一款免费、离线、无订阅的 macOS �
 
 - Deployment target is macOS 12.0; do not introduce APIs newer than macOS 12 without an availability fallback.
 - `scripts/check_minimum_os.sh` checks both Info.plist and the Mach-O `minos` for arm64 and x86_64 and fails if either is above 12.2.1.
+- Ad-hoc packages are not notarized. `scripts/install_release.sh` provides a Terminal install path that uses `curl` (which avoids the browser quarantine attribute), verifies SHA-256 and the bundled architecture/version, and installs to `/Applications` (or `~/Applications` when `/Applications` is not writable). `scripts/diagnose_macos_install.sh` is read-only and reports bundle version, minimum OS, architecture, signature, Gatekeeper, and quarantine state for support.
+- Distribution lessons: keep v0.1.0 separate and clearly labeled macOS 14+; a stale `MingDisk-0.1.0-x86_64.zip` in Downloads can look identical to the supported 0.1.1 package. The installer checks `CFBundleShortVersionString` and `LSMinimumSystemVersion`, not just the file name.

@@ -28,13 +28,17 @@ jobs:
             gh release upload "$TAG" \
               "dist/release/MingDisk-$VERSION-arm64.zip" \
               "dist/release/MingDisk-$VERSION-x86_64.zip" \
-              "dist/release/SHA256SUMS.txt" --clobber
+              "dist/release/SHA256SUMS.txt" \
+              "scripts/install_release.sh" \
+              "scripts/diagnose_macos_install.sh" --clobber
             gh release edit "$TAG" --title "MingDisk $VERSION" --notes-file /tmp/mingdisk-release-notes.md
           else
             gh release create "$TAG" \
               "dist/release/MingDisk-$VERSION-arm64.zip" \
               "dist/release/MingDisk-$VERSION-x86_64.zip" \
               "dist/release/SHA256SUMS.txt" \
+              "scripts/install_release.sh" \
+              "scripts/diagnose_macos_install.sh" \
               --title "MingDisk $VERSION" \
               --notes-file /tmp/mingdisk-release-notes.md
           fi
