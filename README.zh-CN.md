@@ -6,7 +6,19 @@
 
 [English](README.md) | 简体中文
 
-明盘是一款本地 macOS 磁盘工具箱。它不会把“文件变大”自动当成“可以删”：常规清理目录会写清楚**作用**、**为什么可以删**（或为什么不能直接删）和**清理后的影响**；独立的恢复和磁盘模式提供文件恢复及只读磁盘信息。专业工具还提供全盘大文件扫描、Docker 镜像/容器分析和系统磁盘工具快捷入口。英文名为 **MingDisk**，中文名为 **明盘**。
+## 下载
+
+预构建包发布在 [GitHub Releases](https://github.com/harithxu87/mingpan/releases)：
+
+- **Apple Silicon（M1/M2/M3/M4 及之后）**：[MingDisk 0.1.0 arm64](https://github.com/harithxu87/mingpan/releases/download/v0.1.0/MingDisk-0.1.0-arm64.zip)
+- **Intel（非 Apple Silicon 的 Mac）**：[MingDisk 0.1.0 x86_64](https://github.com/harithxu87/mingpan/releases/download/v0.1.0/MingDisk-0.1.0-x86_64.zip)
+- 校验值：[SHA256SUMS.txt](https://github.com/harithxu87/mingpan/releases/download/v0.1.0/SHA256SUMS.txt)
+
+包使用 ad-hoc 签名。首次打开请右键点击「明盘.app」选择“打开”；如果仍被拦截，可运行 `xattr -dr com.apple.quarantine /Applications/明盘.app`。要求 macOS 14 或更高版本。
+
+本地生成双架构发布包：运行 `./scripts/build_release.sh`，产物在 `dist/release/`。推送 `v0.1.0` 这类 tag 会触发发布工作流。
+
+明盘是一款本地 macOS 磁盘工具箱。它不会把“文件变大”自动当成“可以删”：常规清理目录会写清楚**作用**、**为什么可以删**（或为什么不能直接删）和**清理后的影响**；独立的恢复和磁盘模式提供文件恢复及只读磁盘信息。专业工具还提供全盘大文件扫描、系统数据与卸载残留、Docker 镜像/容器分析、动态壁纸、系统磁盘工具快捷入口，以及包含应用卸载、大文件夹地图、开发工具清理、APFS 快照、磁盘占用进程、启动项和 iOS 备份的专业工具箱。英文名为 **MingDisk**，中文名为 **明盘**。
 
 - 支持 macOS 14+
 - 原生 SwiftUI 应用，无第三方运行时依赖

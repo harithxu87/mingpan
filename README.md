@@ -6,7 +6,19 @@
 
 English | [简体中文](README.zh-CN.md)
 
-MingDisk is a local macOS disk toolkit that refuses to treat "large" as "safe to delete". Its routine cleanup catalog explains every path; separate Recovery and Disks modes add file recovery and read-only disk information. Pro tooling adds a largest-files scan, Docker image/container analysis, and a system Disk Utility shortcut. The Chinese name is 明盘.
+## Download
+
+Prebuilt packages are published on [GitHub Releases](https://github.com/harithxu87/mingpan/releases):
+
+- **Apple Silicon (M1/M2/M3/M4 and later)**: [MingDisk 0.1.0 arm64](https://github.com/harithxu87/mingpan/releases/download/v0.1.0/MingDisk-0.1.0-arm64.zip)
+- **Intel (non-Apple-Silicon Macs)**: [MingDisk 0.1.0 x86_64](https://github.com/harithxu87/mingpan/releases/download/v0.1.0/MingDisk-0.1.0-x86_64.zip)
+- Checksums: [SHA256SUMS.txt](https://github.com/harithxu87/mingpan/releases/download/v0.1.0/SHA256SUMS.txt)
+
+The packages are ad-hoc signed. On first launch, right-click the app and choose Open; if macOS still blocks it, run `xattr -dr com.apple.quarantine /Applications/明盘.app`. Requires macOS 14 or later.
+
+To build release packages locally, run `./scripts/build_release.sh`; it produces both architectures under `dist/release/`. A tag push like `v0.1.0` runs the release workflow.
+
+MingDisk is a local macOS disk toolkit that refuses to treat "large" as "safe to delete". Its routine cleanup catalog explains every path; separate Recovery and Disks modes add file recovery and read-only disk information. Pro tooling adds a largest-files scan, System Data leftovers, Docker image/container analysis, dynamic wallpapers, a Disk Utility shortcut, and a Pro Tools Hub with app uninstall, folder map, developer cleanup, APFS snapshots, process disk usage, startup items, and iOS backups. The Chinese name is 明盘.
 
 - macOS 14+
 - Native SwiftUI app with no third-party runtime dependencies

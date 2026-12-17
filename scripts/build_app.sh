@@ -12,16 +12,29 @@ if command -v python3 >/dev/null 2>&1; then
   python3 scripts/check_localizations.py
 fi
 
-swift build -c release --product MingPan
-BIN_DIR="$(swift build -c release --show-bin-path)"
+ARCH="${ARCH:-$(uname -m)}"
+case "$ARCH" in
+  arm64|x86_64) ;;
+  *) echo "不支持的架构：$ARCH（只支持 arm64 / x86_64）" >&2; exit 2 ;;
+esac
+
+VERSION="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' Resources/Info.plist)"
+swift build -c release --product MingPan --arch "$ARCH"
+BIN_DIR="$(swift build -c release --show-bin-path --arch "$ARCH")"
 BIN="$BIN_DIR/MingPan"
 
-DIST="$ROOT/dist"
+DIST="${DIST:-$ROOT/dist}"
 APP_BUNDLE="$DIST/明盘.app"
-ZIP_PATH="$DIST/明盘-0.1.0.zip"
+ZIP_BASENAME="${ZIP_NAME:-明盘-$VERSION}"
+ZIP_PATH="$DIST/$ZIP_BASENAME.zip"
 
 if [[ ! -x "$BIN" ]]; then
   echo "未找到可执行文件：$BIN" >&2
+  exit 1
+fi
+ACTUAL_ARCH="$(lipo -archs "$BIN")"
+if [[ "$ACTUAL_ARCH" != "$ARCH" ]]; then
+  echo "构建产物架构不符：期望 $ARCH，实际 $ACTUAL_ARCH" >&2
   exit 1
 fi
 
@@ -49,6 +62,6 @@ rm -f "$ZIP_PATH"
 ditto -c -k --sequesterRsrc --keepParent "$APP_BUNDLE" "$ZIP_PATH"
 
 echo ""
-echo "已构建：$APP_BUNDLE"
+echo "已构建：$APP_BUNDLE（$ARCH）"
 echo "已打包：$ZIP_PATH"
 echo "将 App 拖入“应用程序”文件夹后即可打开；也可以运行 scripts/install_app.sh。"

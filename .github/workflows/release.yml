@@ -1,0 +1,40 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build Apple Silicon and Intel packages
+        run: ./scripts/build_release.sh
+
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          VERSION="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' Resources/Info.plist)"
+          sed "s/0\.1\.0/$VERSION/g" .github/release-notes.md > /tmp/mingdisk-release-notes.md
+          TAG="${{ github.ref_name }}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" \
+              "dist/release/MingDisk-$VERSION-arm64.zip" \
+              "dist/release/MingDisk-$VERSION-x86_64.zip" \
+              "dist/release/SHA256SUMS.txt" --clobber
+            gh release edit "$TAG" --title "MingDisk $VERSION" --notes-file /tmp/mingdisk-release-notes.md
+          else
+            gh release create "$TAG" \
+              "dist/release/MingDisk-$VERSION-arm64.zip" \
+              "dist/release/MingDisk-$VERSION-x86_64.zip" \
+              "dist/release/SHA256SUMS.txt" \
+              --title "MingDisk $VERSION" \
+              --notes-file /tmp/mingdisk-release-notes.md
+          fi
