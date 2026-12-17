@@ -80,6 +80,8 @@ public enum AerialService {
         isDirectory: true
     )
     public static let serviceLabel = "com.apple.idleassetsd"
+    public static let guardLabel = "io.github.harithxu87.mingpan.aerialguard"
+    public static let guardPlistPath = "/Library/LaunchDaemons/\(guardLabel).plist"
     private static let videoFolder = "Customer/4KSDR240FPS"
 
     public static func scan(
@@ -195,6 +197,9 @@ public enum AerialService {
     }
 
     public static func isAutoDownloadDisabled() -> Bool {
+        if FileManager.default.fileExists(atPath: guardPlistPath) {
+            return true
+        }
         let process = Process()
         process.executableURL = URL(fileURLWithPath: "/bin/launchctl")
         process.arguments = ["print-disabled", "system"]
@@ -215,11 +220,57 @@ public enum AerialService {
         }
     }
 
+    /// Disabling installs a small LaunchDaemon guard. A one-shot
+    /// `launchctl disable` is cleared by macOS at reboot, which would let
+    /// idleassetsd re-download deleted aerial videos. The guard re-applies
+    /// disable/bootout at boot and periodically until it is removed.
     public static func autoDownloadCommand(disabled: Bool) -> String {
         if disabled {
-            return "/bin/launchctl disable system/\(serviceLabel); /bin/launchctl bootout system/\(serviceLabel) 2>/dev/null || true"
+            let plist = """
+            <?xml version="1.0" encoding="UTF-8"?>
+            <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+            <plist version="1.0">
+            <dict>
+              <key>Label</key>
+              <string>\(guardLabel)</string>
+              <key>ProgramArguments</key>
+              <array>
+                <string>/bin/sh</string>
+                <string>-c</string>
+                <string>/bin/launchctl disable system/\(serviceLabel); /bin/launchctl bootout system/\(serviceLabel) 2>/dev/null || true</string>
+              </array>
+              <key>RunAtLoad</key>
+              <true/>
+              <key>StartInterval</key>
+              <integer>300</integer>
+              <key>StandardOutPath</key>
+              <string>/dev/null</string>
+              <key>StandardErrorPath</key>
+              <string>/dev/null</string>
+            </dict>
+            </plist>
+            """
+            return """
+            /bin/mkdir -p /Library/LaunchDaemons
+            /bin/cat > '\(guardPlistPath)' <<'MINGDISK_AERIAL_GUARD'
+            \(plist)
+            MINGDISK_AERIAL_GUARD
+            /usr/sbin/chown root:wheel '\(guardPlistPath)'
+            /bin/chmod 644 '\(guardPlistPath)'
+            /bin/launchctl bootout system/\(guardLabel) 2>/dev/null || true
+            /bin/launchctl bootstrap system '\(guardPlistPath)'
+            /bin/launchctl enable system/\(guardLabel) 2>/dev/null || true
+            /bin/launchctl kickstart -k system/\(guardLabel)
+            /bin/launchctl disable system/\(serviceLabel)
+            /bin/launchctl bootout system/\(serviceLabel) 2>/dev/null || true
+            """
         }
-        return "/bin/launchctl enable system/\(serviceLabel); /bin/launchctl kickstart -k system/\(serviceLabel)"
+        return """
+        /bin/launchctl bootout system/\(guardLabel) 2>/dev/null || true
+        /bin/rm -f '\(guardPlistPath)'
+        /bin/launchctl enable system/\(serviceLabel)
+        /bin/launchctl kickstart -k system/\(serviceLabel)
+        """
     }
 
     /// Resolves selected asset IDs to downloaded movie paths. Only UUID-named

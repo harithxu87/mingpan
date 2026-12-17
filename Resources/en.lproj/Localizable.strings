@@ -488,6 +488,7 @@
 "由 Docker 管理；不要手动删除 Docker.raw。" = "Managed by Docker; do not delete Docker.raw manually.";
 "由 Docker 管理；使用 Docker 分析处理，不要手动删除 Docker.raw。" = "Managed by Docker; use Docker analysis and do not delete Docker.raw manually.";
 "由 launchd 服务 idleassetsd 管理。建议先禁用自动下载，再移除视频，减少被系统重新下载的概率。" = "Managed by the launchd service idleassetsd. Consider disabling auto-download before removing videos to reduce the chance that macOS downloads them again.";
+"由 launchd 服务 idleassetsd 管理。禁用时会安装一个随系统启动的本机守护项，重启后仍保持禁用；建议先禁用自动下载，再移除视频。" = "Managed by the launchd service idleassetsd. Disabling installs a local guard that starts with the system and stays disabled across reboots; disable it before removing videos.";
 "目录：%@" = "Folder: %@";
 "看得懂的磁盘工具" = "Disk tools you can understand";
 "知道了" = "Got it";
@@ -622,6 +623,7 @@
 "需确认项默认不选" = "Needs-review items unselected by default";
 "需要移除时由 Docker 执行，并再次确认。" = "Removals are performed by Docker and require another confirmation.";
 "需要管理员权限" = "Administrator privileges required";
+"需要管理员权限。禁用后会安装一个本机 LaunchDaemon 守护项并立即停止 idleassetsd；现有视频仍可播放，但系统设置中无法下载新的动态航拍素材。可在应用里点「恢复自动更新」移除守护项。" = "Administrator privileges are required. Disabling installs a local LaunchDaemon guard and immediately stops idleassetsd; existing videos still play, but new aerial assets cannot be downloaded from System Settings. Use Restore auto-download to remove the guard.";
 "需要管理员权限。禁用后现有视频仍可播放，但系统设置中无法下载新的动态航拍素材；macOS 更新可能重新启用该服务。" = "Administrator privileges are required. Existing videos still play, but new aerial assets cannot be downloaded from System Settings; macOS updates may re-enable the service.";
 "预估分析进度" = "Estimated analysis progress";
 "预览航拍素材，选择保留或移除；移除视频和禁用自动下载需要管理员权限。" = "Preview aerial assets and choose what to keep or remove; removing videos and disabling auto-download require administrator privileges.";

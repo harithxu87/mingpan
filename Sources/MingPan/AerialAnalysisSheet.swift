@@ -69,7 +69,7 @@ struct AerialAnalysisSheet: View {
             }
             Button(L10n.string("取消"), role: .cancel) {}
         } message: {
-            Text(L10n.string("需要管理员权限。禁用后现有视频仍可播放，但系统设置中无法下载新的动态航拍素材；macOS 更新可能重新启用该服务。"))
+            Text(L10n.string("需要管理员权限。禁用后会安装一个本机 LaunchDaemon 守护项并立即停止 idleassetsd；现有视频仍可播放，但系统设置中无法下载新的动态航拍素材。可在应用里点「恢复自动更新」移除守护项。"))
         }
         .confirmationDialog(
             L10n.string("恢复动态壁纸自动更新？"),
@@ -230,7 +230,7 @@ struct AerialAnalysisSheet: View {
                                 .fill((report.autoDownloadDisabled ? Theme.caution : Theme.brand).opacity(0.1))
                         )
                 }
-                Text("由 launchd 服务 idleassetsd 管理。建议先禁用自动下载，再移除视频，减少被系统重新下载的概率。")
+                Text("由 launchd 服务 idleassetsd 管理。禁用时会安装一个随系统启动的本机守护项，重启后仍保持禁用；建议先禁用自动下载，再移除视频。")
                     .font(.system(size: 11))
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)

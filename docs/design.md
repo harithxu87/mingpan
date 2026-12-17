@@ -101,7 +101,7 @@ MingDisk（中文名：明盘）是一款免费、离线、无订阅的 macOS �
    - `com.apple.wallpaper.SystemWallpaperURL` 和 wallpaper Store Index：当前素材和轮播状态。
 2. 当前壁纸始终保留。默认保留全部已下载素材；“采用推荐”只保留当前壁纸。用户切换保留状态后，移除范围是“已下载、非当前、未保留”。
 3. 移除视频使用管理员权限执行 `rm`，只接受已知目录下存在的 UUID 视频，不进废纸篓。视频属于 Apple 可重新下载的系统素材；移除前提示先禁用自动下载。
-4. 自动更新通过 `launchctl disable/bootout` 和 `launchctl enable/kickstart` 控制 `system/com.apple.idleassetsd`，需要管理员权限；macOS 更新可能重新启用。
+4. 自动更新通过本机 LaunchDaemon 守护项 `io.github.harithxu87.mingpan.aerialguard` 持久保持禁用：守护项开机运行并每 300 秒执行 `launchctl disable/bootout system/com.apple.idleassetsd`。恢复时移除守护项并 `enable/kickstart`。一次性 `launchctl disable` 在重启后被系统清除，所以不能只靠它。
 5. 与 System Data 只读页不同，这是显式的高级管理页；不会删除当前壁纸、预览、entries 或 SQLite。
 
 ### 引导式清理数据流

@@ -190,6 +190,8 @@ struct AerialServiceTests {
         #expect(script.contains("with administrator privileges"))
         #expect(script.contains("\\\"hi\\\""))
 
+        #expect(AerialService.autoDownloadCommand(disabled: true).contains("io.github.harithxu87.mingpan.aerialguard"))
+        #expect(AerialService.autoDownloadCommand(disabled: true).contains("StartInterval"))
         #expect(AerialService.autoDownloadCommand(disabled: true).contains("launchctl disable system/com.apple.idleassetsd"))
         #expect(AerialService.autoDownloadCommand(disabled: false).contains("launchctl enable system/com.apple.idleassetsd"))
         #expect(AerialService.removalShellCommand(paths: []) == nil)
