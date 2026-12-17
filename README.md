@@ -181,7 +181,7 @@ The repository does not include prebuilt binaries. Requirements: macOS 14+, Swif
 git clone https://github.com/harithxu87/mingpan.git
 cd mingpan
 
-# Run 75 tests
+# Run 82 tests
 swift test
 
 # Check English/Chinese UI string coverage and format placeholders
@@ -217,7 +217,7 @@ REGENERATE_ICON=1 ./scripts/build_app.sh
 Sources/MingPanCore/        scanning, cleanup, path catalog, guards (no UI dependency)
 Sources/MingPan/            SwiftUI views, state, localization, confirmation flow
 Sources/MingPanCLI/         read-only scan CLI
-Tests/MingPanCoreTests/     75 Swift Testing tests
+Tests/MingPanCoreTests/     82 Swift Testing tests
 Resources/                  Info.plist, icons, en.lproj, zh-Hans.lproj
 scripts/                    build, install, icon generation
 docs/design.md              design and safety decisions

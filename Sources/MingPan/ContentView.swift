@@ -59,6 +59,8 @@ struct ContentView: View {
                 SystemDataSheet()
             case .aerialWallpapers:
                 AerialAnalysisSheet()
+            case .proToolsHub:
+                ProToolsHubView()
             }
         }
         .alert(

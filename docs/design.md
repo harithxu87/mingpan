@@ -83,6 +83,14 @@ MingDisk（中文名：明盘）是一款免费、离线、无订阅的 macOS �
 3. 结果页允许逐项勾选；移入废纸篓前再次弹出确认并勾选；仅调用 `FileManager.trashItem`，不提供永久删除。
 4. 扫描、选择和移动都有明确的进度、取消入口和失败数量；文件移动前再次校验仍在扫描根内、仍是普通文件且不是符号链接。
 
+### 专业工具箱数据流
+
+1. 专业菜单只增加一个 `Pro Tools Hub`，`ProToolsHubStore` 按需加载选中的工具，不在进入时扫描全部内容。
+2. `ProToolsInventory` 提供纯解析/收集函数：应用相关路径、文件夹直接子项、`lsof +L1` 解析、LaunchDaemon plist 解析、iOS Backup `Info.plist` 解析；它们不执行永久删除。
+3. 应用卸载只有在用户选中应用并再次确认后，才把应用包和相关路径逐个 `trashItem`；失败保留错误提示。开发工具页复用主扫描结果，APFS/进程/启动项/iOS 备份均为只读。
+4. 文件夹地图只测量当前层级的直接子项，点击文件夹再计算下一层；这样不会在打开时递归整盘。
+5. 解析器由 `ProToolsServicesTests` 用临时目录和固定文本覆盖；不执行真实的全盘扫描。
+
 ### 全盘大文件缓存数据流
 
 1. 每次完整扫描完成后，`LargeFileCache` 把报告和扫描时间写入 `~/Library/Application Support/MingDisk/largest-files-last-scan.json`；扫描被取消时不覆盖上次完整缓存。

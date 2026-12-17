@@ -52,6 +52,13 @@ struct HeaderView: View {
                     }
                     Divider()
                     Button {
+                        model.activeSheet = .proToolsHub
+                    } label: {
+                        Label(L10n.string("专业工具箱"), systemImage: "square.grid.2x2.fill")
+                            .labelStyle(.titleAndIcon)
+                    }
+                    Divider()
+                    Button {
                         model.openDiskUtility()
                     } label: {
                         Label(L10n.string("磁盘工具"), systemImage: "wrench.and.screwdriver.fill")
@@ -81,7 +88,7 @@ struct HeaderView: View {
                 .menuIndicator(.hidden)
                 .fixedSize()
                 .disabled(model.isCleaning)
-                .help(L10n.string("全盘大文件、系统数据、Docker、动态壁纸和磁盘工具"))
+                .help(L10n.string("全盘大文件、系统数据、Docker、动态壁纸、专业工具箱和磁盘工具"))
             }
 
             Button {
