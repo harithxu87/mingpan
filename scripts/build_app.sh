@@ -62,6 +62,6 @@ rm -f "$ZIP_PATH"
 ditto -c -k --sequesterRsrc --keepParent "$APP_BUNDLE" "$ZIP_PATH"
 
 echo ""
-echo "已构建：$APP_BUNDLE（$ARCH）"
+echo "已构建：${APP_BUNDLE}（${ARCH}）"
 echo "已打包：$ZIP_PATH"
 echo "将 App 拖入“应用程序”文件夹后即可打开；也可以运行 scripts/install_app.sh。"
