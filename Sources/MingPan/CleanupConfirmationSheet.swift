@@ -61,7 +61,7 @@ struct CleanupConfirmationSheet: View {
         .sheet(isPresented: $showsDisclaimer) {
             DisclaimerSheet()
         }
-        .onChange(of: mode) { _, newMode in
+        .onChange(of: mode) { newMode in
             if newMode == .trash {
                 acknowledgedPermanent = false
             }

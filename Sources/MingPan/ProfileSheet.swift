@@ -172,7 +172,6 @@ struct ProfileSheet: View {
                     Text(website.absoluteString)
                         .lineLimit(1)
                         .truncationMode(.middle)
-                        .underline()
                     Image(systemName: "arrow.up.right.square")
                         .font(.system(size: 10, weight: .semibold))
                 }

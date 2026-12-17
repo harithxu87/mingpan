@@ -76,7 +76,7 @@ struct GuidedCleanupView: View {
                 footer
             }
         }
-        .onChange(of: model.banner?.id) { _, _ in
+        .onChange(of: model.banner?.id) { _ in
             if model.banner != nil, step == .confirm {
                 step = .result
             }

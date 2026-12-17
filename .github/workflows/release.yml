@@ -22,7 +22,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           VERSION="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' Resources/Info.plist)"
-          sed "s/0\.1\.0/$VERSION/g" .github/release-notes.md > /tmp/mingdisk-release-notes.md
+          sed "s/0\.1\.1/$VERSION/g" .github/release-notes.md > /tmp/mingdisk-release-notes.md
           TAG="${{ github.ref_name }}"
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" \

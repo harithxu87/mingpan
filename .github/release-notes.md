@@ -1,4 +1,4 @@
-# MingDisk 0.1.0
+# MingDisk 0.1.1
 
 本地、只读优先的 macOS 磁盘清理与专业分析工具。所有扫描都在本机进行，不上传数据。
 
@@ -6,10 +6,10 @@
 
 | 文件 | 适用芯片 |
 |---|---|
-| `MingDisk-0.1.0-arm64.zip` | Apple Silicon：M1、M2、M3、M4 及之后的 Apple 芯片 |
-| `MingDisk-0.1.0-x86_64.zip` | Intel / 非 Apple Silicon（x86_64） |
+| `MingDisk-0.1.1-arm64.zip` | Apple Silicon：M1、M2、M3、M4 及之后的 Apple 芯片 |
+| `MingDisk-0.1.1-x86_64.zip` | Intel / 非 Apple Silicon（x86_64） |
 
-要求 macOS 14 或更高版本。
+要求 macOS 12 或更高版本。**0.1.0 的最低系统要求是 macOS 14；0.1.1 起最低支持 macOS 12.0。**
 
 ## 关于签名
 
@@ -20,6 +20,8 @@
 3. 如果仍被拦截，运行：`xattr -dr com.apple.quarantine /Applications/明盘.app`
 
 ## 本版本包含
+
+- **macOS 12 兼容**：部署目标从 macOS 14 降到 macOS 12；保留原本的清理、恢复、磁盘与专业工具箱功能
 
 - 清理目录、引导式清理和高级列表
 - 系统数据与卸载残留分析、权限失败后的管理员废纸篓备用操作

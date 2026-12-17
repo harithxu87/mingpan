@@ -890,7 +890,6 @@ private struct SystemDataLeftoverRow: View {
             .padding(.vertical, 10)
             .contentShape(Rectangle())
         }
-        .disclosureGroupStyle(.automatic)
         .padding(.horizontal, 14)
         .padding(.vertical, 2)
     }

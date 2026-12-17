@@ -10,20 +10,20 @@ English | [简体中文](README.zh-CN.md)
 
 Prebuilt packages are published on [GitHub Releases](https://github.com/harithxu87/mingpan/releases):
 
-- **Apple Silicon (M1/M2/M3/M4 and later)**: [MingDisk 0.1.0 arm64](https://github.com/harithxu87/mingpan/releases/download/v0.1.0/MingDisk-0.1.0-arm64.zip)
-- **Intel (non-Apple-Silicon Macs)**: [MingDisk 0.1.0 x86_64](https://github.com/harithxu87/mingpan/releases/download/v0.1.0/MingDisk-0.1.0-x86_64.zip)
-- Checksums: [SHA256SUMS.txt](https://github.com/harithxu87/mingpan/releases/download/v0.1.0/SHA256SUMS.txt)
+- **Apple Silicon (M1/M2/M3/M4 and later)**: [MingDisk 0.1.1 arm64](https://github.com/harithxu87/mingpan/releases/download/v0.1.1/MingDisk-0.1.1-arm64.zip)
+- **Intel (non-Apple-Silicon Macs)**: [MingDisk 0.1.1 x86_64](https://github.com/harithxu87/mingpan/releases/download/v0.1.1/MingDisk-0.1.1-x86_64.zip)
+- Checksums: [SHA256SUMS.txt](https://github.com/harithxu87/mingpan/releases/download/v0.1.1/SHA256SUMS.txt)
 
-The packages are ad-hoc signed. On first launch, right-click the app and choose Open; if macOS still blocks it, run `xattr -dr com.apple.quarantine /Applications/明盘.app`. Requires macOS 14 or later.
+The packages are ad-hoc signed. On first launch, right-click the app and choose Open; if macOS still blocks it, run `xattr -dr com.apple.quarantine /Applications/明盘.app`. Requires macOS 12 or later.
 
-To build release packages locally, run `./scripts/build_release.sh`; it produces both architectures under `dist/release/`. A tag push like `v0.1.0` runs the release workflow.
+To build release packages locally, run `./scripts/build_release.sh`; it produces both architectures under `dist/release/`. A tag push like `v0.1.1` runs the release workflow.
 
 MingDisk is a local macOS disk toolkit that refuses to treat "large" as "safe to delete". Its routine cleanup catalog explains every path; separate Recovery and Disks modes add file recovery and read-only disk information. Pro tooling adds a largest-files scan, System Data leftovers, Docker image/container analysis, dynamic wallpapers, a Disk Utility shortcut, and a Pro Tools Hub with app uninstall, folder map, developer cleanup, APFS snapshots, process disk usage, startup items, and iOS backups. The Chinese name is 明盘.
 
-- macOS 14+
+- macOS 12+
 - Native SwiftUI app with no third-party runtime dependencies
 - English and Simplified Chinese interfaces, plus an English/Chinese path catalog
-- Current version: 0.1.0
+- Current version: 0.1.1
 
 ## Features
 
@@ -187,7 +187,7 @@ For testing, you can also launch with `-AppleLanguages '(en)'`. The in-app choic
 
 ## Development and build
 
-The repository does not include prebuilt binaries. Requirements: macOS 14+, Swift 6 or the Xcode Command Line Tools. Tests use the Swift Testing framework bundled with the toolchain; full Xcode is not required.
+Prebuilt packages are available on GitHub Releases. Building from source requires macOS 14+ with Swift 6 / Xcode 16 (or the Xcode Command Line Tools). Tests use the Swift Testing framework bundled with the toolchain; full Xcode is not required.
 
 ```bash
 git clone https://github.com/harithxu87/mingpan.git

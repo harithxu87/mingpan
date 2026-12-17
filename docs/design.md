@@ -232,3 +232,8 @@ MingDisk（中文名：明盘）是一款免费、离线、无订阅的 macOS �
 - 恢复：废纸篓扫描跳过 `.DS_Store`/符号链接、复制恢复保留源文件、重名目标生成不同文件名、无效目标拒绝。
 - 磁盘：`diskutil list/info` 解析、SMART/介质错误字段、只读 `verifyVolume` 命令。
 - 构建后在本机运行 CLI 扫描真实主目录，确认中英文输出；启动 `.app` 验证中英文清理界面、三模式布局、新手/专业切换、安全说明、权限提示、恢复和磁盘视图。
+
+## Compatibility
+
+- Deployment target is macOS 12.0; do not introduce APIs newer than macOS 12 without an availability fallback.
+- `scripts/check_minimum_os.sh` checks both Info.plist and the Mach-O `minos` for arm64 and x86_64 and fails if either is above 12.2.1.

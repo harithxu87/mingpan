@@ -20,6 +20,8 @@ done
   cat SHA256SUMS.txt
 )
 
+"$ROOT/scripts/check_minimum_os.sh"
+
 echo ""
 echo "发布包已生成："
 echo "  $OUT/MingDisk-$VERSION-arm64.zip"

@@ -6,12 +6,14 @@ struct MingPanApp: App {
     @StateObject private var model = AppModel()
 
     var body: some Scene {
+        mainWindow
+    }
+
+    private var mainWindow: some Scene {
         WindowGroup("明盘") {
             ContentView()
                 .environmentObject(model)
         }
-        .defaultSize(width: 1220, height: 800)
-        .windowResizability(.contentMinSize)
         .commands {
             CommandGroup(replacing: .newItem) {}
             CommandMenu("清理") {

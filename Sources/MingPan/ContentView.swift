@@ -29,7 +29,7 @@ struct ContentView: View {
                 model.startScanIfNeeded()
             }
         }
-        .onChange(of: model.mode) { _, newMode in
+        .onChange(of: model.mode) { newMode in
             if newMode == .clean {
                 model.startScanIfNeeded()
             }
